@@ -1,0 +1,60 @@
+vendor_groups = {
+    "Tesco": [
+        "Tesco",
+    ],
+    "Lidl": [
+        "Lidl",
+    ],
+    "Other Supermarkets": [
+        "Sainsbury's",
+        "Co-op",
+        "Iceland",
+        "Superdrug",
+    ],
+    "Transport": ["TFL", "Trainline", "OYSTERCARD"],
+    "Tickets": [
+        "ticketmaster",
+        "wayaheadgro",
+        "o2 brixton ac",
+        "islington assembly hall",
+        "tickets - tickets",
+    ],
+    "Other": ["dacian barbers", "interest earned", "one stop express"],
+    "Food delivery/fast food": [
+        "just eat",
+        "deliveroo",
+        "roosters corner",
+        "taste more - taste more",
+    ],
+    "Shopping delivery": ["SCA INVESTMENTS LIMITED", "hellofresh"],
+    "Clothes": ["topman", "h&m", "uniqlo", "sportsdirect"],
+    "Homeware": ["john lewis"],
+    "Coffee": ["costa", "starbucks", "CAFFE NERO", "coffeestudio claph"],
+    "Credit cards": ["american exp"],
+    "Income": ["splunk services"],
+    "Savings/Investments": ["me marcus ea", "Trading TwoOneTwo"],
+    "My other accounts": ["me - revolut £"],
+    "Restaurants": ["bbk ", "mien tay restaurant"],
+    "Friends/Family": ["faye connolly", "Grace Chadwick"],
+    "Subscriptions": [
+        "spotify",
+        "conservative central",
+        "The Labour Party",
+        "rabblelondon",
+    ],
+    "Bills": [
+        "barclays woolwich mortgages",
+        "london borough of lamb",
+        "thames water",
+        "the gym group",
+        "community fibre",
+        "smarty",
+        "octopus energy",
+    ],
+    "Online transactions": ["Tesco", "Ebay", "Amazon", "Paypal", "Amazon"],
+    "Pubs": [
+        " pub ",
+        "minories london",
+        "canova hall",
+    ],  # needs to be the final entry because of some generally named pubs
+}
