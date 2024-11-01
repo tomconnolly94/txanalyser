@@ -1,0 +1,42 @@
+vendor_groups = {
+    "Supermarkets": [
+        "Tesco",
+        "Lidl",
+        "Sainsbury's",
+        "Co-op",
+        "Iceland",
+        "Superdrug",
+    ],
+    "Transport": ["TFL", "Trainline", "OYSTERCARD"],
+    "Tickets": [
+        "ticketmaster",
+        "wayaheadgro",
+        "o2 brixton ac",
+        "tickets - tickets",
+    ],
+    "Other": ["dacian barbers", "interest earned", "one stop express"],
+    "Food delivery/fast food": [
+        "just eat",
+        "deliveroo",
+    ],
+    "Shopping delivery": ["SCA INVESTMENTS LIMITED", "hellofresh"],
+    "Clothes": ["topman", "h&m", "uniqlo", "sportsdirect"],
+    "Homeware": ["john lewis"],
+    "Coffee": ["costa", "starbucks", "CAFFE NERO"],
+    "Credit cards": ["american exp"],
+    "Income": [""],
+    "Savings/Investments": [],
+    "Restaurants": [],
+    "Friends/Family": [],
+    "Subscriptions": ["spotify"],
+    "Bills": [
+        "thames water",
+        "the gym group",
+        "community fibre",
+        "octopus energy",
+    ],
+    "Online transactions": ["Tesco", "Ebay", "Amazon", "Paypal", "Amazon"],
+    "Pubs": [
+        " pub ",
+    ],  # needs to be the final entry because of some generally named pubs
+}
