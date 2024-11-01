@@ -28,7 +28,7 @@ from config.vendor_groups import vendor_groups
 display_transaction_table = True
 display_categorised_transaction_summary = True
 transaction_group_table_group = "Other"  # disable by setting to empty string
-show_pie_chart = False
+show_pie_chart = True
 
 ##### Control panel #####
 
@@ -62,10 +62,13 @@ def main():
     transaction_group_table = [
         ["Tx no", "Tx source", "Tx group", "Value", "Tx description", "Tx date"]
     ]
+    earliest_transaction_date = None
+    latest_transaction_date = None
 
     for transaction_file in transaction_files:
 
         earliest_transaction_date_from_file = None
+        latest_transaction_date_from_file = None
         transaction_table = [
             ["Tx no", "Tx group", "Value", "Tx description", "Tx date"]
         ]
@@ -92,8 +95,19 @@ def main():
                 transaction_count += 1
                 row_count += 1
 
-                if row_count == 1:
-                    earliest_transaction_date_from_file = transaction.getDate()
+                latest_transaction_date_from_file = (
+                    transaction.getDate()
+                    if not latest_transaction_date_from_file
+                    or latest_transaction_date_from_file < transaction.getDate()
+                    else latest_transaction_date_from_file
+                )
+                earliest_transaction_date_from_file = (
+                    transaction.getDate()
+                    if not earliest_transaction_date_from_file
+                    or earliest_transaction_date_from_file
+                    > transaction.getDate()
+                    else earliest_transaction_date_from_file
+                )
 
                 transaction_group_name = find_transaction_group_name(
                     transaction_vendor=transaction.getVendor(),
@@ -123,7 +137,20 @@ def main():
                         ]
                     )
 
-            latest_transaction_date_from_file = transaction.getDate()
+            latest_transaction_date = (
+                latest_transaction_date_from_file
+                if not latest_transaction_date
+                or latest_transaction_date < latest_transaction_date_from_file
+                else latest_transaction_date
+            )
+            earliest_transaction_date = (
+                earliest_transaction_date_from_file
+                if not earliest_transaction_date
+                or earliest_transaction_date
+                > earliest_transaction_date_from_file
+                else earliest_transaction_date
+            )
+
             if display_transaction_table:
                 print_transaction_table(transaction_table)
 
@@ -143,9 +170,10 @@ def main():
             transaction_group_table, transaction_group_table_group
         )
 
-    # if we are doing transactions from multiple banks we assume one is a current account
-    # with a credit card payment and one is a credit card, therefore we remove the credit card
-    # to avoid duplicating transactions, this can be more intelligent surely
+    # if we are doing transactions from multiple banks we assume one is a current
+    # account with a credit card payment and one is a credit card, therefore we
+    # remove the credit card to avoid duplicating transactions, this can be more
+    # intelligent surely
     if len(transaction_files) > 1:
         known_vendors = {
             key: val
@@ -154,7 +182,10 @@ def main():
         }
     if show_pie_chart:
         draw_pie_chart(
-            known_vendors=known_vendors, total_payments=total_payments
+            known_vendors=known_vendors,
+            total_payments=total_payments,
+            earliest_transaction_date=earliest_transaction_date,
+            latest_transaction_date=latest_transaction_date,
         )
 
 

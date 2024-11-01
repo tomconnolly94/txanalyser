@@ -7,7 +7,12 @@ from matplotlib.dates import relativedelta
 from decimal import Decimal
 
 
-def draw_pie_chart(known_vendors: dict, total_payments: Decimal) -> None:
+def draw_pie_chart(
+    known_vendors: dict,
+    total_payments: Decimal,
+    earliest_transaction_date,
+    latest_transaction_date,
+) -> None:
 
     # Creating dataset
     labels = [
@@ -18,13 +23,12 @@ def draw_pie_chart(known_vendors: dict, total_payments: Decimal) -> None:
 
     data = [value for value in known_vendors.values() if value > 0]
 
-    one_month_ago_datetime = datetime.today() - relativedelta(months=1)
-
     # Creating plot
-    fig = plt.figure(figsize=(10, 7))  # specifies size of window
+    plt.figure(figsize=(10, 7))  # specifies size of window
     plt.pie(data, labels=labels)
     plt.title(
-        f"Spending from  {one_month_ago_datetime.strftime('%d-%m-%Y')} to {datetime.today().strftime('%d-%m-%Y')} (£{total_payments})"
+        f"Spending from  {earliest_transaction_date} "
+        f"to {latest_transaction_date} (£{total_payments})"
     )
 
     # show plot
