@@ -15,8 +15,8 @@ TxAnalyser is a repo to analyse and categorise banking transactions with a view 
 
 ### Contribution guidelines ###
 
-* Writing tests lol no tests yet
-* Code review ping me at tom.connolly@protonmail.com for review
+* Writing tests - lol no tests yet
+* Code review - ping me at tom.connolly@protonmail.com for review
 
 ### Who do I talk to? ###
 
