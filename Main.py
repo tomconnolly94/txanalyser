@@ -28,7 +28,7 @@ from config.vendor_groups import vendor_groups
 display_transaction_table = True
 display_categorised_transaction_summary = True
 transaction_group_table_group = "Other"  # disable by setting to empty string
-show_pie_chart = True
+show_pie_chart = False
 
 ##### Control panel #####
 
@@ -60,19 +60,23 @@ def main():
     total_payments = Decimal(0)
     transaction_count = 0
     transaction_group_table = [
-        ["Tx no", "Tx source", "Tx group", "Value", "Tx description"]
+        ["Tx no", "Tx source", "Tx group", "Value", "Tx description", "Tx date"]
     ]
 
     for transaction_file in transaction_files:
 
         earliest_transaction_date_from_file = None
-        transaction_table = [["Tx no", "Tx group", "Value", "Tx description"]]
+        transaction_table = [
+            ["Tx no", "Tx group", "Value", "Tx description", "Tx date"]
+        ]
 
         with open(transaction_file) as csv_file:
+
             csv_reader = csv.reader(csv_file, delimiter=",")
             next(csv_reader, None)
             print(f"Processing {transaction_file}")
             row_count = 0
+
             for row in csv_reader:
                 if "StarlingStatement" in transaction_file:
                     transaction: Transaction = (
@@ -104,6 +108,7 @@ def main():
                         transaction_group_name,
                         transaction.getValue(),
                         transaction.getVendor(),
+                        transaction.getDate(),
                     ]
                 )
                 if transaction_group_table_group == transaction_group_name:
@@ -114,14 +119,18 @@ def main():
                             transaction_group_name,
                             transaction.getValue(),
                             transaction.getVendor(),
+                            transaction.getDate(),
                         ]
                     )
 
             latest_transaction_date_from_file = transaction.getDate()
             if display_transaction_table:
                 print_transaction_table(transaction_table)
+
             print(
-                f"Processed {row_count} transactions from {transaction_file} covering a period from {earliest_transaction_date_from_file} to {latest_transaction_date_from_file}"
+                f"Processed {row_count} transactions from {transaction_file} "
+                f"covering a period from {earliest_transaction_date_from_file} to "
+                f"{latest_transaction_date_from_file}"
             )
 
     print(f"Processed a total of {transaction_count} transactions")
