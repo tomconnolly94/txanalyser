@@ -1,29 +1,23 @@
 # README #
 
-This README would normally document whatever steps are necessary to get your application up and running.
+TxAnalyser is a repo to analyse and categorise banking transactions with a view to highlighting areas of spending to aid financial discipline
 
 ### What is this repository for? ###
 
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
+* Give me csv's of banking transactions, these will be sorted and categorised to highlight where money is going
 
 ### How do I get set up? ###
 
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
+* Create Python virtualenv `virtualenv venv`
+* Activate virtualenv `source venv/bin/activate`
+* Customise `config/vendor_groups.py` to your specific transaction profile
+* Run script with as many transaction csv's as you like `python Main.py statement1bankA.csv statement2bankA.csv statement1bankB.csv`
 
 ### Contribution guidelines ###
 
-* Writing tests
-* Code review
-* Other guidelines
+* Writing tests lol no tests yet
+* Code review ping me at tom.connolly@protonmail.com for review
 
 ### Who do I talk to? ###
 
-* Repo owner or admin
-* Other community or team contact
+* Repo owner or admin: tom.connolly@protonmail.com
