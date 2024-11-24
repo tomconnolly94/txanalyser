@@ -1,0 +1,37 @@
+{
+  "Version": 1,
+  "Hash": "RRutMDqdHdb6IOIuSMElhKBpaFPlfNMWPo9CBZc3cRg=",
+  "Source": "server",
+  "BasePath": "_content/server",
+  "Mode": "Default",
+  "ManifestType": "Build",
+  "ReferencedProjectsConfiguration": [],
+  "DiscoveryPatterns": [
+    {
+      "Name": "server/wwwroot",
+      "Source": "server",
+      "ContentRoot": "/home/tom/projects/txanalyser/webapp/server/wwwroot/",
+      "BasePath": "_content/server",
+      "Pattern": "**"
+    }
+  ],
+  "Assets": [
+    {
+      "Identity": "/home/tom/projects/txanalyser/webapp/server/wwwroot/index.html",
+      "SourceId": "server",
+      "SourceType": "Discovered",
+      "ContentRoot": "/home/tom/projects/txanalyser/webapp/server/wwwroot/",
+      "BasePath": "_content/server",
+      "RelativePath": "index.html",
+      "AssetKind": "All",
+      "AssetMode": "All",
+      "AssetRole": "Primary",
+      "RelatedAsset": "",
+      "AssetTraitName": "",
+      "AssetTraitValue": "",
+      "CopyToOutputDirectory": "Never",
+      "CopyToPublishDirectory": "PreserveNewest",
+      "OriginalItemSpec": "wwwroot/index.html"
+    }
+  ]
+}
