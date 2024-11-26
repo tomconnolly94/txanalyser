@@ -5,7 +5,7 @@ VisualStudioVersion = 17.5.002.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "webapp", "webapp", "{B3FB3194-5FEC-4F4C-8B91-B03DB4A87CFB}"
 EndProject
-Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Server", "webapp\Server\Server.csproj", "{AA0995D2-C959-4400-BEB9-9BBF1DE1F6E9}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "server", "webapp\server\server.csproj", "{AA0995D2-C959-4400-BEB9-9BBF1DE1F6E9}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
