@@ -1,8 +1,4 @@
-using System;
-using System.IO;
-using System.Threading.Tasks;
-using Microsoft.Extensions.FileProviders;
-using Microsoft.Extensions.Primitives;
+using server;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions
 {
@@ -15,25 +11,22 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationO
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-// builder.WebHost.UseUrls("http://0.0.0.0:5000");
-
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment() || true)
+if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
+// basic config for app
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions());
-
 app.UseHttpsRedirection();
-
 app.UseAuthorization();
+new RouteMapper(ref app);
 
-app.MapControllers();
 
 app.Run("http://*:5000");

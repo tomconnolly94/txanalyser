@@ -1,0 +1,13 @@
+{
+    "all": [
+    ],
+    "index": [
+        "js/controller1.js"
+    ],
+    "unused": [
+        "node_modules/jquery/dist/jquery.js",
+        "node_modules/axios/dist/axios.js",
+        "node_modules/vue/dist/vue.js",
+        "node_modules/bootstrap/dist/js/bootstrap.js"
+    ]
+}

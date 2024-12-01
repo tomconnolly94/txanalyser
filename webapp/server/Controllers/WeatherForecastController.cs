@@ -1,10 +1,7 @@
-using Microsoft.AspNetCore.Mvc;
 
 namespace server.Controllers;
 
-[ApiController]
-[Route("[controller]")]
-public class WeatherForecastController : ControllerBase
+public class WeatherForecastController
 {
     private static readonly string[] Summaries = new[]
     {
@@ -17,8 +14,10 @@ public class WeatherForecastController : ControllerBase
     {
         _logger = logger;
     }
+    public WeatherForecastController()
+    {
+    }
 
-    [HttpGet(Name = "GetWeatherForecast")]
     public IEnumerable<WeatherForecast> Get()
     {
         return Enumerable.Range(1, 5).Select(index => new WeatherForecast
