@@ -1,10 +1,24 @@
+using Microsoft.Extensions.FileProviders;
+using Microsoft.Extensions.Logging;
 using server;
 
-WebApplicationBuilder builder = WebApplication.CreateBuilder(new WebApplicationOptions
+var loggerFactory = LoggerFactory.Create(
+    builder => builder
+        // add console as logging target
+        .AddConsole()
+        // add debug output as logging target
+        .AddDebug()
+        // set minimum level to log
+        .SetMinimumLevel(LogLevel.Debug));
+var logger = loggerFactory.CreateLogger<Program>();
+
+
+WebApplicationOptions webApplicationOptions = new()
 {
     ContentRootPath = Directory.GetCurrentDirectory(),
     WebRootPath = "../client/html"
-});
+};
+WebApplicationBuilder builder = WebApplication.CreateBuilder(webApplicationOptions);
 
 // Add services to the container.
 
@@ -24,6 +38,19 @@ if (app.Environment.IsDevelopment())
 // basic config for app
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions());
+app.UseStaticFiles(new StaticFileOptions 
+{
+  FileProvider = new PhysicalFileProvider(
+    Path.Combine(webApplicationOptions.ContentRootPath, "../client/build/js")),
+    RequestPath = "/js"
+});
+logger.LogError(Path.Combine(webApplicationOptions.ContentRootPath, "../client/build/js"));
+// app.UseStaticFiles(new StaticFileOptions 
+// {
+//   FileProvider = new PhysicalFileProvider(
+//     Path.Combine(webApplicationOptions.ContentRootPath, "../client/build/css")),
+//     RequestPath = "/css"
+// });
 app.UseHttpsRedirection();
 app.UseAuthorization();
 new RouteMapper(ref app);

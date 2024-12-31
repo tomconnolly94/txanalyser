@@ -1,4 +1,7 @@
 
+using Communication;
+using Grpc.Core;
+
 namespace server.Controllers;
 
 public class WeatherForecastController
@@ -14,18 +17,19 @@ public class WeatherForecastController
     {
         _logger = logger;
     }
+#pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
     public WeatherForecastController()
+#pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
     {
     }
 
-    public IEnumerable<WeatherForecast> Get()
+    public void Get()
     {
-        return Enumerable.Range(1, 5).Select(index => new WeatherForecast
-        {
-            Date = DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            TemperatureC = Random.Shared.Next(-20, 55),
-            Summary = Summaries[Random.Shared.Next(Summaries.Length)]
-        })
-        .ToArray();
+        // return Task.FromResult(new HelloResponse
+        // {
+        //     Message = $"Hello, {request.Name}!"
+        // });
+        _logger.LogError("GET registed");
+
     }
 }

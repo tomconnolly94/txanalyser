@@ -6,9 +6,75 @@
 <link rel="stylesheet" href="">
 <style>
 </style>
-<script src="/js/main.js"></script>
+<!-- TODO: need to replace the following with local hosting eventually -->
+<script src="//cdn.jsdelivr.net/npm/protobufjs@7.X.X/dist/protobuf.js"></script>
+<script src="/js/index.js"></script>
 
 <body>
+
+    <button id="sendProtobuf">Send Protobuf Data</button>
+
+    <script>
+        // Wait for the DOM to load
+        document.getElementById("sendProtobuf").addEventListener("click", function () {
+            // Create a new User object
+            // const user = new protobuf.roots.default.example.User();
+
+            let jsonDescriptor = {
+                "options": {
+                    "syntax": "proto3"
+                },
+                "nested": {
+                    "example": {
+                        "nested": {
+                            "User": {
+                                "fields": {
+                                    "id": {
+                                        "type": "int32",
+                                        "id": 1
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "id": 2
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "id": 3
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            var user = protobuf.Root.fromJSON(jsonDescriptor);
+
+            user.id = 1;
+            user.name = "John Doe";
+            user.email = "john.doe@example.com";
+
+            // Serialize the User object to a binary format (Protobuf)
+            const binaryData = user.serializeBinary();
+
+            // Send the Protobuf data in a POST request
+            fetch('http://localhost:5000/user', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-protobuf'  // Indicate Protobuf content
+                },
+                body: binaryData  // Send the binary Protobuf data
+            })
+                .then(response => response.arrayBuffer())  // Get the response as an array buffer
+                .then(responseData => {
+                    // Deserialize the Protobuf response if needed
+                    const responseUser = protobuf.roots.default.example.User.deserializeBinary(new Uint8Array(responseData));
+                    console.log('Received User:', responseUser.toObject());
+                })
+                .catch(error => {
+                    console.error('Error sending Protobuf data:', error);
+                });
+        });
+    </script>
 
     <img src="img_la.jpg" alt="LA" style="width:100%">
 

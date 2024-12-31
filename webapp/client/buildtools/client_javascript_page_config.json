@@ -2,6 +2,7 @@
     "all": [
     ],
     "index": [
+        "js/user.js",
         "js/controller1.js"
     ],
     "unused": [

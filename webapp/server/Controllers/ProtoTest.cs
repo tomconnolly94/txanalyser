@@ -1,31 +1,13 @@
-using Microsoft.AspNetCore.Mvc;
+using Grpc.Core;
+using Communication;
 
-class Person {
-    public String FirstName;
-    public String Surname;
-}
-
-class ProtoTest {
-    [HttpGet]
-    public IActionResult Get()
+public class GreeterService : Greeter.GreeterBase
+{
+    public override Task<HelloResponse> SayHello(HelloRequest request, ServerCallContext context)
     {
-      var person = new Person
-      {
-        FirstName = "Sam",
-        Surname = "Smith"
-      };
-      var data = person.ToByteArray();
-      return File(data, "application/octet-stream");
+        return Task.FromResult(new HelloResponse
+        {
+            Message = $"Hello, {request.Name}!"
+        });
     }
-    
-    [HttpPut]
-    public async Task<IActionResult> Put()
-    {
-      var stream = Request.BodyReader.AsStream();
-      var person = Person.Parser.ParseFrom(stream);
-      if (!Request.Headers.ContainsKey("PersonKey")) throw new Exception("No key");
-      person.PersonKey = Request.Headers["PersonKey"];
-      var data = person.ToByteArray();
-      return File(data, "application/octet-stream");
-    } 
 }
