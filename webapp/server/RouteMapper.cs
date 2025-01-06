@@ -1,5 +1,6 @@
 // using Communication;
 using Grpc.Core;
+using Microsoft.AspNetCore.Mvc;
 using server.Controllers;
 
 namespace server;
@@ -8,10 +9,14 @@ public class RouteMapper
 {
     public RouteMapper(ref WebApplication webApplication)
     {
-        // define controller mappings
-        //webApplication.MapGet("/hw", () => new WeatherForecastController().Get());
+        webApplication.MapPost("/hw", delegate (HttpContext context)
+        {
+            return new WeatherForecastController(GetLogger<WeatherForecastController>()).Get(context);
+        });
+    }
 
-
+    private static Logger<T> GetLogger<T>()
+    {
         var loggerFactory = LoggerFactory.Create(
         builder => builder
             // add console as logging target
@@ -20,10 +25,6 @@ public class RouteMapper
             .AddDebug()
             // set minimum level to log
             .SetMinimumLevel(LogLevel.Debug));
-        var logger = loggerFactory.CreateLogger<WeatherForecastController>();
-
-
-        webApplication.MapPost("/hw", () => new WeatherForecastController(logger).Get());
-        //.WithMetadata(new Microsoft.AspNetCore.Http.Metadata.ProducesAttribute("application/x-protobuf"));
+        return (Logger<T>)loggerFactory.CreateLogger<T>();
     }
 }

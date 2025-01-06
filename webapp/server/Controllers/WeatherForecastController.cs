@@ -20,57 +20,38 @@ public class WeatherForecastController
     {
         _logger = logger;
     }
-#pragma warning disable CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
-    public WeatherForecastController()
-#pragma warning restore CS8618 // Non-nullable field must contain a non-null value when exiting constructor. Consider adding the 'required' modifier or declaring as nullable.
+
+    public async Task<byte[]> UseStreamDotReadMethod(HttpRequest req)
     {
+        Stream stream = req.Body;
+        byte[] bytes;
+        List<byte> totalStream = new();
+        byte[] buffer = new byte[32];
+        int read;
+        while ((read = await stream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+        {
+            totalStream.AddRange(buffer.Take(read));
+        }
+        bytes = totalStream.ToArray();
+        return bytes;
     }
 
-    public Google.Protobuf.ByteString GetOld()
+    public IResult Get(HttpContext httpContext)
     {
-        // return Task.FromResult(new HelloResponse
-        // {
-        //     Message = $"Hello, {request.Name}!"
-        // });
-        _logger.LogError("GET registed");
+        User reqUser = User.Parser.ParseFrom(UseStreamDotReadMethod(httpContext.Request).Result);
+
+        _logger.LogInformation($"reqUser ID: {reqUser.Id}, Name: {reqUser.Name}, Email: {reqUser.Email}");
+
         User user = new()
         {
             Id = 2,
-            Name = "name1",
-            Email = "email1"
-        };
-
-        Google.Protobuf.ByteString bs = user.ToByteString();
-
-        return bs;
-    }
-
-    public IResult Get()
-    {
-        User user = new()
-        {
-            Id = 1,
             Name = "John Doe hoe",
             Email = "john.doe@example.com"
         };
 
-        // // Serialize the User to a byte array
-        // using var ms = new MemoryStream();
-        // user.WriteTo(ms);
-        // byte[] bytes = ms.ToArray();
-
-
         var data = user.ToByteArray();
 
         return Results.File(data, "application/x-protobuf");
-
-        // // Deserialize the byte array back into an Employee object
-        // User user2 = User.Parser.ParseFrom(bytes);
-
-        // // Display the deserialized data
-        // _logger.LogInformation($"user2 ID: {user2.Id}, Name: {user2.Name}, Email: {user2.Email}");
-        // _logger.LogInformation($"bytes: {bytes}");
-        // return bytes;
     }
 }
 
