@@ -13,7 +13,7 @@
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="7.0.19" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
     <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="4.7.1" />
-    <Protobuf Include="..\proto\communication.proto" GrpcServices="Server" />
+    <Protobuf Include="..\proto\user.proto" GrpcServices="Server" />
 
   </ItemGroup>
 
