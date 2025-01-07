@@ -1,70 +1,79 @@
-// import protobuf from 'protobufjs';
-// import hR1Proto from './proto/hR1'; // Path to your generated JS file
 
-// const root = protobuf.Root.fromJSON(hR1Proto); // Assuming the generated JS is a JSON file
-// const hR1Request = root.lookupType('example.hR1Request');
-// const hR1Response = root.lookupType('example.hR1Response');
+window.onload = function() {
+    document.getElementById("sendProtobuf").addEventListener("click", function () {
 
-
-// export default {
-//     data() {
-//       return {
-//         hR1Id: 1,
-//         hR1: null,
-//       };
-//     },
-//     methods: {
-//       async fetchhR1() {
-//         const requestPayload = hR1Request.create({ hR1_id: this.hR1Id });
-//         const encodedRequest = hR1Request.encode(requestPayload).finish();
-  
-//         const response = await fetch('/hw', {
-//           method: 'POST',
-//           headers: {
-//             'Content-Type': 'application/octet-stream',
-//           },
-//           body: encodedRequest,
-//         });
-  
-//         const responseArrayBuffer = await response.arrayBuffer();
-//         const decodedResponse = hR1Response.decode(new Uint8Array(responseArrayBuffer));
-//         this.hR1 = decodedResponse.hR1;
-//       },
-//     },
-//     mounted() {
-//       this.fetchhR1();
-//     },
-//   };
-
-// const hR1 = new communication.HelloRequest();
-// hR1.setId(1);
-// hR1.setName("John Doe");
-// hR1.setEmail("john.doe@communication.com");
-
-// // Serialize the hR1 object
-// const binaryData = hR1.serializeBinary();
-
-// // Now you can send binaryData as part of an HTTP request, for example
-// console.log("Serialized hR1 Data:", binaryData);
-
-// // Deserialize binary data back to a hR1 object
-// const deserializedhR1 = communication.hR1.deserializeBinary(binaryData);
-// console.log("Deserialized hR1:", deserializedhR1.toObject());
+        let jsonDescriptor = {
+            "options": {
+                "syntax": "proto3"
+            },
+            "nested": {
+                "communication": {
+                    "nested": {
+                        "AnalysisNameList": {
+                            "fields": {
+                                "analysisName": {
+                                    "rule": "repeated",
+                                    "type": "string",
+                                    "id": 1
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
 
 
+        var root = protobuf.Root.fromJSON(jsonDescriptor);
 
-//   const requestPayload = hR1Request.create({ hR1_id: this.hR1Id });
-//   const encodedRequest = hR1Request.encode(requestPayload).finish();
+        var AnalysisNameList = root.lookupType("communication.AnalysisNameList");
 
-//   const response = fetch('/hw', {
-//     method: 'POST',
-//     headers: {
-//       'Content-Type': 'application/octet-stream',
-//     },
-//     body: encodedRequest,
-//   });
+        // var payload = {
+        //     id: 1,
+        //     name: "John Doe",
+        //     email: "john.doe@example.com"
+        // };
 
-//   const responseArrayBuffer = response.arrayBuffer();
-//   const decodedResponse = hR1Response.decode(new Uint8Array(responseArrayBuffer));
-//   let hR1Decoded = decodedResponse.hR1;
-//   console.log(hR1Decoded);
+        // // Verify the payload if necessary (i.e. when possibly incomplete or invalid)
+        // var errMsg = User.verify(payload);
+        // if (errMsg)
+        //     throw Error(errMsg);
+
+        // // Create a new message
+        // var message = User.create(payload); // or use .fromObject if conversion is necessary
+        // console.log(`message: ${message}`);
+
+        // // Encode a message to an Uint8Array (browser) or Buffer (node)
+        // var buffer = User.encode(message).finish();
+        // // ... do something with buffer
+        // console.log(`buffer: ${buffer}`);
+
+        // Send the Protobuf data in a POST request
+        fetch('http://localhost:5000/api/analysis-listing', {
+            method: 'Get',
+            headers: {
+                // 'Content-Type': 'application/x-protobuf',  // Indicate Protobuf content
+                "Accept": "application/x-protobuf",
+            },
+            // body: buffer  // Send the binary Protobuf data
+        })
+            .then(response => response.arrayBuffer())  // Get the response as an array buffer
+            .then(responseData => {
+
+                // Deserialize the Protobuf response if needed
+                console.log('responseData:', responseData);
+                let uintArr = new Uint8Array(responseData);
+                console.log('new Uint8Array(responseData):', uintArr);
+
+                var errMsg = AnalysisNameList.verify(uintArr);
+                if (errMsg)
+                    throw Error(errMsg);
+
+                const responseUser = AnalysisNameList.decode(uintArr);
+                console.log('responseAnalysisNameList:', responseUser);
+            })
+            .catch(error => {
+                console.error('Error sending Protobuf data:', error);
+            });
+    });
+}

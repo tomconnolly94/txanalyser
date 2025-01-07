@@ -8,106 +8,12 @@
 </style>
 <!-- TODO: need to replace the following with local hosting eventually -->
 <script src="//cdn.jsdelivr.net/npm/protobufjs@7.X.X/dist/protobuf.js"></script>
+<script src="/js/index-page-definitions.js"></script>
 <script src="/js/index.js"></script>
 
 <body>
 
     <button id="sendProtobuf">Send Protobuf Data</button>
-
-    <script>
-        // Wait for the DOM to load
-        document.getElementById("sendProtobuf").addEventListener("click", function () {
-            // Create a new User object
-            // const user = new protobuf.roots.default.example.User();
-
-            let jsonDescriptor = {
-                "options": {
-                    "syntax": "proto3"
-                },
-                "nested": {
-                    "example": {
-                        "nested": {
-                            "User": {
-                                "fields": {
-                                    "id": {
-                                        "type": "int32",
-                                        "id": 1
-                                    },
-                                    "name": {
-                                        "type": "string",
-                                        "id": 2
-                                    },
-                                    "email": {
-                                        "type": "string",
-                                        "id": 3
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-
-            var root = protobuf.Root.fromJSON(jsonDescriptor);
-
-            var User = root.lookupType("example.User");
-            //var user = ObjectInformationType.fromObject(jsonDescriptor);
-
-            // user.id = 1;
-            // user.name = "John Doe";
-            // user.email = "john.doe@example.com";
-
-
-            var payload = {
-                id: 1,
-                name: "John Doe",
-                email: "john.doe@example.com"
-            };
-
-            // Verify the payload if necessary (i.e. when possibly incomplete or invalid)
-            var errMsg = User.verify(payload);
-            if (errMsg)
-                throw Error(errMsg);
-
-            // Create a new message
-            var message = User.create(payload); // or use .fromObject if conversion is necessary
-            console.log(`message: ${message}`);
-
-            // Encode a message to an Uint8Array (browser) or Buffer (node)
-            var buffer = User.encode(message).finish();
-            // ... do something with buffer
-            console.log(`buffer: ${buffer}`);
-
-            // Send the Protobuf data in a POST request
-            fetch('http://localhost:5000/hw', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-protobuf',  // Indicate Protobuf content
-                    "Accept": "application/x-protobuf",
-                },
-                body: buffer  // Send the binary Protobuf data
-            })
-                .then(response => response.arrayBuffer())  // Get the response as an array buffer
-                .then(responseData => {
-
-                    // Deserialize the Protobuf response if needed
-                    console.log('responseData:', responseData);
-                    let uintArr = new Uint8Array(responseData);
-                    console.log('new Uint8Array(responseData):', uintArr);
-
-                    var errMsg = User.verify(uintArr);
-                    if (errMsg)
-                        throw Error(errMsg);
-
-                    const responseUser = User.decode(uintArr);
-                    console.log('responseUser:', responseUser);
-                })
-                .catch(error => {
-                    console.error('Error sending Protobuf data:', error);
-                });
-        });
-    </script>
 
     <!-- <img src="img_la.jpg" alt="LA" style="width:100%"> -->
 

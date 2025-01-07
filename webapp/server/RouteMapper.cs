@@ -1,7 +1,5 @@
-// using Communication;
-using Grpc.Core;
-using Microsoft.AspNetCore.Mvc;
-using server.Controllers;
+
+using server.EndpointHandlers;
 
 namespace server;
 
@@ -9,10 +7,15 @@ public class RouteMapper
 {
     public RouteMapper(ref WebApplication webApplication)
     {
-        webApplication.MapPost("/hw", delegate (HttpContext context)
+        webApplication.MapGet(AddApiPrefix("analysis-listing"), delegate (HttpContext context)
         {
-            return new WeatherForecastController(GetLogger<WeatherForecastController>()).Get(context);
+            return new AnalysisLister(GetLogger<AnalysisLister>()).GetAllAnalysisItemNames();
         });
+    }
+
+    private static string AddApiPrefix(string apiSuffix)
+    {
+        return $"/api/{apiSuffix}";
     }
 
     private static Logger<T> GetLogger<T>()

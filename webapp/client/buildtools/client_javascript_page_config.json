@@ -2,7 +2,7 @@
     "all": [
     ],
     "index": [
-        "js/controller1.js"
+        "js/analysisList.js"
     ],
     "unused": [
         "node_modules/jquery/dist/jquery.js",

@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+package communication;
+
+message AnalysisNameList {
+    repeated string analysisName=1;
+}
