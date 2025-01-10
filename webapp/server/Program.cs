@@ -44,13 +44,20 @@ app.UseStaticFiles(new StaticFileOptions
     Path.Combine(webApplicationOptions.ContentRootPath, "../client/build/js")),
     RequestPath = "/js"
 });
-logger.LogError(Path.Combine(webApplicationOptions.ContentRootPath, "../client/build/js"));
-// app.UseStaticFiles(new StaticFileOptions 
-// {
-//   FileProvider = new PhysicalFileProvider(
-//     Path.Combine(webApplicationOptions.ContentRootPath, "../client/build/css")),
-//     RequestPath = "/css"
-// });
+
+app.UseStaticFiles(new StaticFileOptions 
+{
+  FileProvider = new PhysicalFileProvider(
+    Path.Combine(webApplicationOptions.ContentRootPath, "../client/build/css")),
+    RequestPath = "/css"
+});
+
+app.UseStaticFiles(new StaticFileOptions 
+{
+  FileProvider = new PhysicalFileProvider(
+    Path.Combine(webApplicationOptions.ContentRootPath, "../client/images")),
+    RequestPath = "/images"
+});
 app.UseHttpsRedirection();
 app.UseAuthorization();
 new RouteMapper(ref app);

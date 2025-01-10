@@ -2,29 +2,29 @@
 window.onload = function() {
     document.getElementById("sendProtobuf").addEventListener("click", function () {
 
-        let jsonDescriptor = {
-            "options": {
-                "syntax": "proto3"
-            },
-            "nested": {
-                "communication": {
-                    "nested": {
-                        "AnalysisNameList": {
-                            "fields": {
-                                "analysisName": {
-                                    "rule": "repeated",
-                                    "type": "string",
-                                    "id": 1
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        // let jsonDescriptor = {
+        //     "options": {
+        //         "syntax": "proto3"
+        //     },
+        //     "nested": {
+        //         "communication": {
+        //             "nested": {
+        //                 "AnalysisNameList": {
+        //                     "fields": {
+        //                         "analysisName": {
+        //                             "rule": "repeated",
+        //                             "type": "string",
+        //                             "id": 1
+        //                         }
+        //                     }
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
 
 
-        var root = protobuf.Root.fromJSON(jsonDescriptor);
+        var root = protobuf.Root.fromJSON(AnalysisNameList);
 
         var AnalysisNameList = root.lookupType("communication.AnalysisNameList");
 

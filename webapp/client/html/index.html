@@ -1,28 +1,57 @@
 <!DOCTYPE html>
 <html lang="en">
 <meta charset="UTF-8">
-<title>Page Title</title>
+<title>TxAnalyser</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="">
-<style>
-</style>
-<!-- TODO: need to replace the following with local hosting eventually -->
-<script src="//cdn.jsdelivr.net/npm/protobufjs@7.X.X/dist/protobuf.js"></script>
+
+<!-- css -->
+<link type="text/css" rel="stylesheet" href="/css/index.css" />
+<link rel="shortcut icon" type="image/x-icon" href="/images/favicon.ico" />
+
+<!-- js -->
 <script src="/js/index-page-definitions.js"></script>
 <script src="/js/index.js"></script>
 
 <body>
+    <div class="container">
+        <div class="row" id="title-container">
+            <h1> TxAnalyser Control Panel</h1>
+        </div>
 
-    <button id="sendProtobuf">Send Protobuf Data</button>
+        <div class="row">
+            <div class="col-lg">
 
-    <!-- <img src="img_la.jpg" alt="LA" style="width:100%"> -->
+                <div class="row" style="border-style: solid;">
+                    left box 1
 
-    <div class="">
-        <h1>This is a Heading</h1>
-        <p>This is a paragraph.</p>
-        <p>This is another paragraph.</p>
+                    <button id="sendProtobuf" type="button" class="btn btn-light">sendProtobuf</button>
+                </div>
+
+                <div class="row" style="border-style: solid;">
+
+                    <div class="button-container">
+                        <button type="button" class="btn btn-light">Upload Statement</button>
+                    </div>
+
+                    <div class="list-container">
+                        <ul>
+                            <li>statement1.json</li>
+                            <li>statement2.json</li>
+                        </ul>
+
+                        <ul>
+                            <li v-for="message in orderDataProfitLossMessages">
+                                {{ message }}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg" style="border-style: solid;">
+                right box
+            </div>
+        </div>
     </div>
-
 </body>
 
 </html>

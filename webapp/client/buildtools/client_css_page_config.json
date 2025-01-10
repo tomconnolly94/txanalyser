@@ -1,6 +1,9 @@
 {
     "all": [],
-    "index": [],
+    "index": [
+        "node_modules/bootstrap/scss/bootstrap.scss",
+        "scss/index.scss"
+    ],
     "unused": [
         "node_modules/bootstrap/scss/bootstrap.scss",
         "node_modules/font-awesome/scss/font-awesome.scss",

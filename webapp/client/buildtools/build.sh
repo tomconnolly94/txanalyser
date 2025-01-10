@@ -1,6 +1,7 @@
 #!/bin/bash
 
 # build proto js files
-#./buildProto.sh
+./buildProto.sh
 
-npx gulp js
+# build and pack frontend files 
+npx gulp build
