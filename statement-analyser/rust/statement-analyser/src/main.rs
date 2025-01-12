@@ -1,33 +1,43 @@
 use std::error::Error;
-use std::fs::File;
-use std::path::Path;
 use std::env;
-
-fn readCSV<P: AsRef<Path>>(filename: P) -> Result<(), Box<dyn Error>> {
-    let file = File::open(filename)?;
-    let mut rdr = csv::Reader::from_reader(file);
-
-    for result in rdr.records() {
-        let record = result?;
-        println!("{:?}", record);
-    }
-
-    Ok(())
-}
+use env_logger::Builder;
+use log::LevelFilter;
+use std::io::Write;
+mod controllers;
+mod structs;
+use controllers::transaction_parser::get_transactions;
 
 fn main() -> Result<(), Box<dyn Error>> {
-    println!("statement-analyser started.");
 
-    let mut args: Vec<String> = env::args().collect();
+    let mut builder = Builder::new();
+    builder.format(|buf, record| {
+        writeln!(buf, "{}: {}: {}", buf.timestamp(), record.level(), record.args())
+    }).filter_level(LevelFilter::Debug).init();
 
-    for arg in args.iter_mut() {
 
-        println!("Reading {arg}.");
-        readCSV(arg);
-        // println!("Done reading {arg}.");
+    log::info!("statement-analyser started.");
+    
+    // types of log levels
+    // log::error!("This is an error message.");
+    // log::warn!("This is a warning message.");
+    // log::info!("This is an info message.");
+    // log::debug!("This is a debug message.");
+    // log::trace!("This is a trace message.");
+
+    let args: Vec<String> = env::args().collect();
+
+    match get_transactions(args[1..].to_vec()) {
+        Ok(transactions) => { 
+            for transaction in transactions {
+                log::info!("{:?}", transaction);
+            }
+        },
+        Err(error) => {
+            log::error!("Error: {:?}.", error);
+        },
     }
 
-    println!("statement-analyser finished.");
+    log::info!("statement-analyser finished.");
 
     Ok(())
 }
