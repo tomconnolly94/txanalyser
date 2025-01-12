@@ -11,6 +11,10 @@ public class RouteMapper
         {
             return new AnalysisLister(GetLogger<AnalysisLister>()).GetAllAnalysisItemNames();
         });
+        webApplication.MapGet(AddApiPrefix("analysis-data"), delegate (HttpContext context)
+        {
+            return new AnalysisDataGrabber(GetLogger<AnalysisDataGrabber>()).GetAnalysisData("fakeFilename");
+        });
     }
 
     private static string AddApiPrefix(string apiSuffix)

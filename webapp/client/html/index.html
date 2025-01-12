@@ -8,50 +8,42 @@
 <link type="text/css" rel="stylesheet" href="/css/index.css" />
 <link rel="shortcut icon" type="image/x-icon" href="/images/favicon.ico" />
 
-<!-- js -->
-<script src="/js/index-page-definitions.js"></script>
-<script src="/js/index.js"></script>
 
 <body>
     <div class="container">
         <div class="row" id="title-container">
             <h1> TxAnalyser Control Panel</h1>
         </div>
-
         <div class="row">
             <div class="col-lg">
-
-                <div class="row" style="border-style: solid;">
-                    left box 1
-
-                    <button id="sendProtobuf" type="button" class="btn btn-light">sendProtobuf</button>
-                </div>
-
-                <div class="row" style="border-style: solid;">
-
-                    <div class="button-container">
-                        <button type="button" class="btn btn-light">Upload Statement</button>
-                    </div>
-
-                    <div class="list-container">
+                <div class="row panel" style="border-style: solid;">
+                    <div id="analysisListPanel" class="panel">
+                        <h3>Analyses</h3>
                         <ul>
-                            <li>statement1.json</li>
-                            <li>statement2.json</li>
-                        </ul>
-
-                        <ul>
-                            <li v-for="message in orderDataProfitLossMessages">
-                                {{ message }}
+                            <li v-for="analysisListItem in analysisListItems">
+                                <a href="/">
+                                    {{ analysisListItem }}
+                                </a>
                             </li>
                         </ul>
                     </div>
                 </div>
+                <div class="row panel" style="border-style: solid;">
+                    <h3>Upload new statements</h3>
+                    <div class="button-container">
+                        <button type="button" class="btn btn-light">Upload Statement</button>
+                    </div>
+                </div>
             </div>
-            <div class="col-lg" style="border-style: solid;">
-                right box
+            <div class="col-lg">
+                <div id="pieChartPanel" class="row panel" style="border-style: solid;">
+                    <canvas id="pieChartCanvas"></canvas>
+                </div>
             </div>
         </div>
     </div>
+    <!-- js -->
+    <script type="text/javascript" src="/js/index.js"></script>
 </body>
 
 </html>

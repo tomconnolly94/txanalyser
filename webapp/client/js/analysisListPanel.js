@@ -12,56 +12,37 @@ new Vue({
 	el: '#analysisListPanel',
 	data() {
 		return {
+			analysisListItems: []
 		}
 	},
 	methods: {
-		dataIsMalformed: function(data) // perform very basic data validation
-		{
-			
-		}
 	},
 	beforeMount() {
-		const vueComponent = this;
-		axios.get(`/getInvestmentPerformanceData`).then((response) => {
+		let root = protobuf.Root.fromJSON(AnalysisNameList);
+        let AnalysisNameListType = root.lookupType("communication.AnalysisNameList");
+		let vueComponent = this;
 
-			let data = response.data;
+        // Send the Protobuf data in a POST request
+        fetch('http://localhost:5000/api/analysis-listing', {
+            method: 'Get',
+            headers: {
+                "Accept": "application/x-protobuf",
+            },
+        })
+		.then(response => response.arrayBuffer())  // Get the response as an array buffer
+		.then(responseData => {
 
-			if(vueComponent.dataIsMalformed(data))
-				return;
+			// Deserialize the Protobuf response
+			let responseAsUintArr = new Uint8Array(responseData);
 
-			vueComponent.buildChart(data);
+			let errMsg = AnalysisNameListType.verify(responseAsUintArr);
+			if (errMsg)
+				throw Error(errMsg);
 
-
-			vueComponent.monthPerformanceChartDataPanelMessages = [];
-
-			let SPY500CurrentValue = data["SPY500"].currentValue ? (data["SPY500"].currentValue).toFixed(1) : "N/A";
-			let SPY500OneMonthPrevValue = data["SPY500"].oneMonthPrevValue ? (data["SPY500"].oneMonthPrevValue).toFixed(1) : "N/A";
-			vueComponent.monthPerformanceChartDataPanelMessages.push(vueComponent.formatDataPanelString("SPY500", SPY500OneMonthPrevValue, SPY500CurrentValue));
-
-			let currentHoldingsCurrentValue;
-			let currentHoldingsOneMonthPrevValue;
-
-			if("CurrentHoldings" in data){
-				currentHoldingsCurrentValue = data["CurrentHoldings"].currentValue ? (data["CurrentHoldings"].currentValue).toFixed(1) : "N/A";
-				currentHoldingsOneMonthPrevValue = data["CurrentHoldings"].oneMonthPrevValue ? (data["CurrentHoldings"].oneMonthPrevValue).toFixed(1) : "N/A";
-				vueComponent.monthPerformanceChartDataPanelMessages.push(vueComponent.formatDataPanelString("CurrentHoldings", currentHoldingsOneMonthPrevValue, currentHoldingsCurrentValue));
-			}
-
-			let portfolioPerformanceCurrentValue = data["PortfolioPerformance"].currentValue ? (data["PortfolioPerformance"].currentValue).toFixed(1) : "N/A";
-			let portfolioPerformanceOneMonthPrevValue = data["PortfolioPerformance"].oneMonthPrevValue ? (data["PortfolioPerformance"].oneMonthPrevValue).toFixed(1) : "N/A";
-			vueComponent.monthPerformanceChartDataPanelMessages.push(vueComponent.formatDataPanelString("Portfolio", portfolioPerformanceOneMonthPrevValue, portfolioPerformanceCurrentValue));
-
-			vueComponent.yearPerformanceChartDataPanelMessages = [];			
-
-			let SPY500OneYearPrevValue = data["SPY500"].oneYearPrevValue ? (data["SPY500"].oneYearPrevValue).toFixed(1) : "N/A";
-			vueComponent.yearPerformanceChartDataPanelMessages.push(vueComponent.formatDataPanelString("SPY500", SPY500OneYearPrevValue, SPY500CurrentValue));
-
-			if("CurrentHoldings" in data){
-				let currentHoldingsOneYearPrevValue = data["CurrentHoldings"].oneYearPrevValue ? (data["CurrentHoldings"].oneYearPrevValue).toFixed(1) : "N/A";
-				vueComponent.yearPerformanceChartDataPanelMessages.push(vueComponent.formatDataPanelString("CurrentHoldings", currentHoldingsOneYearPrevValue, currentHoldingsCurrentValue));
-			}
-			let portfolioPerformanceOneYearPrevValue = data["PortfolioPerformance"].oneYearPrevValue ? (data["PortfolioPerformance"].oneYearPrevValue).toFixed(1) : "N/A";
-			vueComponent.yearPerformanceChartDataPanelMessages.push(vueComponent.formatDataPanelString("Portfolio", portfolioPerformanceOneYearPrevValue, portfolioPerformanceCurrentValue));
+			vueComponent.analysisListItems = AnalysisNameListType.decode(responseAsUintArr).analysisName;
+		})
+		.catch(error => {
+			console.error('Error sending Protobuf data:', error);
 		});
 	}
 });

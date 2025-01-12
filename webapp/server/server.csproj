@@ -14,6 +14,7 @@
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
     <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="4.7.1" />
     <Protobuf Include="..\proto\AnalysisNameList.proto" GrpcServices="Server" />
+    <Protobuf Include="..\proto\AnalysisData.proto" GrpcServices="Server" />
 
   </ItemGroup>
 

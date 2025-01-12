@@ -2,7 +2,8 @@
     "all": [
     ],
     "index": [
-        "json/AnalysisNameList.json"
+        "json/AnalysisNameList.json",
+        "json/AnalysisData.json"
     ],
     "unused": [
     ]

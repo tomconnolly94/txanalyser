@@ -1,0 +1,8 @@
+syntax = "proto3";
+
+package communication;
+
+message AnalysisData {
+    repeated string Categories=1;
+    repeated int32 Values=2;
+}

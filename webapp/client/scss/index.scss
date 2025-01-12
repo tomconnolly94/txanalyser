@@ -7,6 +7,15 @@ p{
     margin-bottom: 0px;
 }
 
+body{
+    background-color: #000;
+    color: #FFF;
+}
+
+.panel{
+    padding:10px;
+}
+
 /* general styles */
 
 
@@ -14,6 +23,9 @@ p{
 
 #title-container h1{
     text-align: center;
+}
+#title-container{
+    padding: 30px;
 }
 
 /* title styles */
