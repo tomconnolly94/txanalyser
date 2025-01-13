@@ -5,6 +5,6 @@ project_dir=$script_dir/../
 cd ..
 
 # build project and then run with log level, backtrace enabled and with test files as args
-RUST_LOG=debug RUST_BACKTRACE=1 cargo run testFiles/amex-test-statement.csv testFiles/starling-test-statement.csv
+RUST_BACKTRACE=1 cargo run testFiles/amex-test-statement.csv testFiles/starling-test-statement.csv
 
 cd -

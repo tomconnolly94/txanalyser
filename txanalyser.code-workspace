@@ -4,5 +4,9 @@
 			"path": "."
 		}
 	],
-	"settings": {}
+	"settings": {
+		"rust-analyzer.linkedProjects": [
+			"statement-analyser/rust/statement-analyser/Cargo.toml"
+		]
+	}
 }

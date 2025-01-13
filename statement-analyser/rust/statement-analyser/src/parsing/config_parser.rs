@@ -1,7 +1,7 @@
-use std::error::Error;
+use std::{collections::HashMap, error::Error};
 use std::{fmt, fs};
+
 use crate::parsing::csv_reading::read_csv;
-use crate::structs::classification_config::ClassificationConfig;
 
 
 
@@ -17,18 +17,20 @@ impl fmt::Display for ConfigLoadError {
 impl Error for ConfigLoadError {}
 
 
-pub fn load_config() -> Result<ClassificationConfig, Box<dyn Error>> {
+pub fn load_config() -> Result<HashMap<String, Vec<String>>, Box<dyn Error>> {
 
     let config_file_name = "src/transaction_classification/classification_config.json";
     let pubs_file_name = "src/transaction_classification/open_pubs.csv";
     let config_file_content: String = fs::read_to_string(config_file_name)?;
 
-    match serde_json::from_str::<ClassificationConfig>(&config_file_content) {
+    match serde_json::from_str::<HashMap<String, Vec<String>>>(&config_file_content) {
         Ok(mut classification_config) => {
             match read_csv(&pubs_file_name) {
                 Ok(pubs_records) => {
                     let mut pub_names = pubs_records.iter().map(|pub_record| pub_record[1].to_string()).collect::<Vec<String>>();
-                    classification_config.pubs.append(&mut pub_names);
+                    
+                     // unwrap here risks crashing if the field does not exist
+                    classification_config.get_mut("Pubs").unwrap().append(&mut pub_names);
                     Ok(classification_config)
                 },
                 Err(error) => {

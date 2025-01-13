@@ -10,7 +10,9 @@
         "Co-op",
         "Iceland",
         "Superdrug",
-        "morrisons"
+        "morrisons",
+        "Costcutter - COSTCUTTER",
+        "Payless Oval"
     ],
     "Transport": ["TFL", "Trainline", "OYSTERCARD"],
     "Tickets": [
@@ -18,14 +20,17 @@
         "wayaheadgro",
         "o2 brixton ac",
         "islington assembly hall",
-        "tickets - tickets"
+        "tickets - tickets",
+        "Giganticgigantic.com"
     ],
     "Other": ["dacian barbers", "interest earned", "one stop express"],
     "Food delivery/fast food": [
         "just eat",
         "deliveroo",
         "roosters corner",
-        "taste more - taste more"
+        "taste more - taste more",
+        "GREGGS PLC",
+        "Pizza Hut"
     ],
     "Shopping delivery": ["SCA INVESTMENTS LIMITED", "hellofresh"],
     "Clothes": ["topman", "h&m", "uniqlo", "sportsdirect", "river island"],
@@ -33,8 +38,8 @@
     "Coffee": ["costa", "starbucks", "CAFFE NERO", "coffeestudio claph"],
     "Credit cards": ["american exp"],
     "Income": ["splunk services"],
-    "Savings/Investments": ["me marcus ea", "Trading TwoOneTwo"],
-    "My other accounts": ["me - revolut £", "thomas michael andrew connolly"],
+    "Savings/Investments": ["me marcus ea", "Trading TwoOneTwo", "Me Virgin Money"],
+    "My other accounts": ["me - revolut £", "thomas michael andrew connolly", "Thomas Connolly"],
     "Restaurants": ["bbk ", "mien tay restaurant"],
     "Travel": ["airbnb ", "trip.com"],
     "Friends/Family": [
@@ -46,7 +51,9 @@
         "josh merritt",
         "gaia rescigno",
         "k and a connolly",
-        "joss thorne"
+        "joss thorne",
+        "Eve Burrell",
+        "Luke Birch"
     ],
     "Debt repayment": ["student loan repayment"],
     "Subscriptions": [

@@ -1,8 +1,8 @@
+use std::collections::HashMap;
 use std::error::Error;
 use std::env;
 use env_logger::Builder;
 use log::LevelFilter;
-use structs::classification_config::ClassificationConfig;
 use structs::transaction::Transaction;
 use transaction_classification::transaction_classifier::classify_transactions;
 use std::io::Write;
@@ -17,7 +17,7 @@ fn config_logging() {
     let mut builder = Builder::new();
     builder.format(|buf, record| {
         writeln!(buf, "{}: {}: {}", buf.timestamp(), record.level(), record.args())
-    }).filter_level(LevelFilter::Debug).init();
+    }).filter_level(LevelFilter::Info).init();
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -40,10 +40,11 @@ fn main() -> Result<(), Box<dyn Error>> {
         },
     };
 
-    let classification_config: ClassificationConfig;
+    let classification_config: HashMap<String, Vec<String>>;
 
     match load_config() {
         Ok(returned_classification_config) => {
+            // log::info!("returned_classification_config={:?}", returned_classification_config);
             classification_config = returned_classification_config;
         },
         Err(error) => {
@@ -55,7 +56,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let classified_transactions = classify_transactions(transactions, classification_config);
 
     log::info!("{:?}", classified_transactions);
-    log::info!("statement-analyser finished.");
 
+    log::info!("statement-analyser finished.");
     Ok(())
 }
