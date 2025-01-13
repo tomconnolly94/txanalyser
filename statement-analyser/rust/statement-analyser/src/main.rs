@@ -3,9 +3,9 @@ use std::env;
 use env_logger::Builder;
 use log::LevelFilter;
 use std::io::Write;
-mod controllers;
+mod parsing;
 mod structs;
-use controllers::transaction_parser::get_transactions;
+use parsing::transaction_parser::get_transactions;
 
 fn main() -> Result<(), Box<dyn Error>> {
 
@@ -28,9 +28,11 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     match get_transactions(args[1..].to_vec()) {
         Ok(transactions) => { 
-            for transaction in transactions {
-                log::info!("{:?}", transaction);
-            }
+            // for transaction in transactions {
+            //     log::info!("{:?}", transaction);
+            // }
+
+            log::info!("Successfully parsed {tx_count} transactions from {file_count} files.", tx_count=transactions.len(), file_count=args.len() - 1);
         },
         Err(error) => {
             log::error!("Error: {:?}.", error);
