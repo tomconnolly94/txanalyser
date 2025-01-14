@@ -57,7 +57,7 @@ pub fn execute_program(statement_filenames: Vec<String>) -> Result<(), Box<dyn E
     };
 
     // include bank names and dates in filename 
-    let mut filename: String = "analyses".to_string();
+    let mut filename: String = "analysis".to_string();
 
     for statement_filename in statement_filenames{
         for bank in SUPPORTED_BANKS{
@@ -73,8 +73,5 @@ pub fn execute_program(statement_filenames: Vec<String>) -> Result<(), Box<dyn E
     // should this return anything? 
     let _ = write_hashmap_to_json_file(&filename, classified_transactions);
 
-    // log::info!("{:?}", classified_transactions);
-
-    log::info!("statement-analyser finished.");
     Ok(())
 }

@@ -13,6 +13,10 @@ pub fn extract_earliest_and_latest_dates_from_transactions(transactions: &Vec<Tr
     for transaction in transactions{
         let transaction_date = NaiveDate::parse_from_str(&transaction.date, "%d/%m/%Y")?;
 
+        log::info!("{tx} - date={date}", tx=transaction.description, date=transaction.date);
+        log::info!("earliest_date={earliest_date} latest_date={latest_date}", earliest_date=earliest_date, latest_date=latest_date);
+        log::info!("");
+
         if transaction_date < earliest_date {
             earliest_date = transaction_date;
         }
@@ -21,5 +25,5 @@ pub fn extract_earliest_and_latest_dates_from_transactions(transactions: &Vec<Tr
         }
 
     }
-    Ok((earliest_date.format("%d-%m-%Y").to_string(), earliest_date.format("%d-%m-%Y").to_string()))
+    Ok((earliest_date.format("%d-%m-%Y").to_string(), latest_date.format("%d-%m-%Y").to_string()))
 }
