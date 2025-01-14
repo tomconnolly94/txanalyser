@@ -34,11 +34,11 @@ fn classify_transaction(transaction: &Transaction, classification_config: &HashM
 }
 
 
-pub fn classify_transactions(transactions: Vec<Transaction>, classification_config: HashMap<String, Vec<String>>) -> Result<HashMap<String, f32>, Box<dyn Error>> {
+pub fn classify_transactions(transactions: &Vec<Transaction>, classification_config: HashMap<String, Vec<String>>) -> Result<HashMap<String, f32>, Box<dyn Error>> {
 
     let mut category_totals: HashMap<String, f32> = HashMap::new();
 
-    for transaction in &transactions{
+    for transaction in transactions{
 
         if transaction.value <= 0.0 {
             // log::error!("transaction value={transaction_value} is less than 0 for transaction={transaction_description}", transaction_value=transaction.value, transaction_description=transaction.description);
@@ -54,7 +54,6 @@ pub fn classify_transactions(transactions: Vec<Transaction>, classification_conf
                 if category == "Other" {
                     log::info!("'Other' transaction='{transaction_description}' of value='{value}' on date='{date}' category_total={category_total}", transaction_description=transaction.description, value=transaction.value, date=transaction.date, category_total=category_total);
                 }
-                // log::info!("transaction='{transaction_description}' of value='{value}' on date='{date}' is classified as category='{category}' category_running_total='{category_total}'", transaction_description=transaction.description, value=transaction.value, date=transaction.date, category=category, category_total=category_total);
             },
             Err(error) => {
                 log::error!("{error} Failed to classify transaction={transaction} date={date}", error=error, transaction=transaction.description, date=transaction.date);

@@ -22,7 +22,7 @@ fn handle_record_parsing(parse: &dyn Fn(Vec<StringRecord>) -> Result<Vec<Transac
     }
 }
 
-pub fn get_transactions(statement_files: Vec<String>) -> Result<Vec<Transaction>, Box<dyn Error>> {
+pub fn get_transactions(statement_files: &Vec<String>) -> Result<Vec<Transaction>, Box<dyn Error>> {
 
     let mut all_transactions = Vec::new();
 
