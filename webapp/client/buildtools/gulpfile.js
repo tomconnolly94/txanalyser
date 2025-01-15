@@ -42,7 +42,7 @@ gulp.task('css', function(done) {
 	var client_css_page_config = JSON.parse(fs.readFileSync('client_css_page_config.json', 'utf8'));
 	var page_names = Object.keys(client_css_page_config);
 	var universal_css_files = client_css_page_config["all"];
-	var tmp_page_scss_config_folder = `${path_to_root}/build/tmp/scss-tmp`;
+	var tmp_page_scss_config_folder = `${path_to_root}/build/tmp`;
 	var page_promises = [];
 	var delete_tmp_folder = false;
 	

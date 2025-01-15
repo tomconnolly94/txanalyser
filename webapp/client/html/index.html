@@ -15,15 +15,16 @@
             <h1> TxAnalyser Control Panel</h1>
         </div>
         <div class="row">
-            <div class="col-lg">
+            <div class="col-lg-5">
                 <div class="row panel" style="border-style: solid;">
                     <div id="analysisListPanel" class="panel">
                         <h3>Analyses</h3>
                         <ul>
-                            <li v-for="analysisListItem in analysisListItems">
-                                <a href="/">
+                            <li v-for="analysisListItem in analysisListItems" class="analyses-list-item">
+                                <button type="button" class="btn btn-light"
+                                    @click="loadNewAnalysisToPieChart(analysisListItem)">
                                     {{ analysisListItem }}
-                                </a>
+                                </button>
                             </li>
                         </ul>
                     </div>
@@ -35,9 +36,9 @@
                     </div>
                 </div>
             </div>
-            <div class="col-lg">
-                <div id="pieChartPanel" class="row panel" style="border-style: solid;">
-                    <canvas id="pieChartCanvas"></canvas>
+            <div class="col-lg-7">
+                <div id="pie-chart-panel" class="row panel" v-show="pieChartPanelVisible">
+                    <canvas id="pie-chart-canvas"></canvas>
                 </div>
             </div>
         </div>

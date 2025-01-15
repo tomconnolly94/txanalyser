@@ -10,18 +10,21 @@
 // const vars
 var charts = [];
 
-// vanilla javascript to destroy charts on page close/reload
-// window.addEventListener("beforeunload", function(e){
-// 	for(let chartIndex = 0; chartIndex < charts.length; chartIndex++)
-// 		charts[chartIndex].destroy();
-// 	charts = [];
-// });
+//vanilla javascript to destroy charts on page close/reload
+window.addEventListener("beforeunload", function(e){
+	for(let chartIndex = 0; chartIndex < charts.length; chartIndex++)
+		charts[chartIndex].destroy();
+	charts = [];
+});
 
 
 new Vue({
-	el: '#pieChartPanel',
+	el: '#pie-chart-panel',
 	data() {
 		return {
+			labels: [],
+			data: [],
+			pieChartPanelVisible: false
 		}
 	},
 	methods: {
@@ -55,23 +58,23 @@ new Vue({
 			}
 			return coloursForReturn;
 		},
-		rebuildPieChart: function(labels, data)
+		rebuildPieChart: function()
 		{
-			if(labels.length != data.length)
+			if(this.labels.length != this.data.length)
 			{
 				console.log("rebuildPieChart() failed, labels.length != data.length");
 				return;
 			}
 
-			let colours = this.getColours(labels.length);
+			let colours = this.getColours(this.labels.length);
 
 			const config = {
 				type : 'pie',
 				data : {
-					labels : labels,
+					labels : this.labels,
 					datasets : [ {
 						backgroundColor : colours,
-						data : data
+						data : this.data
 					} ]
 				},
 				options : {
@@ -93,40 +96,24 @@ new Vue({
 				}
 			}
 	
-			const pieChartPanel = document.getElementById('pieChartCanvas');
+			const pieChartPanel = document.getElementById('pie-chart-canvas');
 	
+
+			for(let chartIndex = 0; chartIndex < charts.length; chartIndex++)
+				charts[chartIndex].destroy();
+
 			charts = [];
 			charts.push(new Chart(pieChartPanel, config));
 		},
 	},
-	beforeMount() {
-		let root = protobuf.Root.fromJSON(AnalysisData);
-        let AnalysisDataType = root.lookupType("communication.AnalysisData");
+	mounted() {
 		let vueComponent = this;
+		Vue.prototype.$bus.$on('buildPieChartWithData', (payload) => {
 
-        // Send the Protobuf data in a POST request
-        fetch('http://localhost:5000/api/analysis-data', {
-            method: 'Get',
-            headers: {
-                "Accept": "application/x-protobuf",
-            },
-        })
-		.then(response => response.arrayBuffer())  // Get the response as an array buffer
-		.then(responseData => {
-
-			// Deserialize the Protobuf response
-			let responseAsUintArr = new Uint8Array(responseData);
-
-			let errMsg = AnalysisDataType.verify(responseAsUintArr);
-			if (errMsg)
-				throw Error(errMsg);
-
-			let analysisData = AnalysisDataType.decode(responseAsUintArr);
-
-			vueComponent.rebuildPieChart(analysisData.Categories, analysisData.Values)
-		})
-		.catch(error => {
-			console.error('Error sending Protobuf data:', error);
+			this.pieChartPanelVisible = true;
+			vueComponent.labels = payload.labels;
+			vueComponent.data = payload.data;
+			vueComponent.rebuildPieChart();
 		});
 	}
 });

@@ -4,5 +4,5 @@ package communication;
 
 message AnalysisData {
     repeated string Categories=1;
-    repeated int32 Values=2;
+    repeated float Values=2;
 }

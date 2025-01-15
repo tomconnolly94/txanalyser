@@ -16,6 +16,43 @@ new Vue({
 		}
 	},
 	methods: {
+		loadNewAnalysisToPieChart: function (analysisId){
+			
+			let root = protobuf.Root.fromJSON(AnalysisData);
+			let AnalysisDataType = root.lookupType("communication.AnalysisData");
+
+			// Send the Protobuf data in a POST request
+			fetch(`http://localhost:5000/api/analysis-data/${analysisId}`, {
+				method: 'Get',
+				headers: {
+					"Accept": "application/x-protobuf",
+				},
+			})
+			.then(response => response.arrayBuffer())  // Get the response as an array buffer
+			.then(responseData => {
+
+				// Deserialize the Protobuf response
+				let responseAsUintArr = new Uint8Array(responseData);
+
+				let errMsg = AnalysisDataType.verify(responseAsUintArr);
+				if (errMsg)
+					throw Error(errMsg);
+
+				let analysisData = AnalysisDataType.decode(responseAsUintArr);
+
+				let payload = {
+					labels: analysisData.Categories,
+					data: analysisData.Values,
+				};
+
+				console.log(payload);
+				Vue.prototype.$bus.$emit('buildPieChartWithData', payload);
+			})
+			.catch(error => {
+				console.error('Error sending Protobuf data:', error);
+			});
+
+		}
 	},
 	beforeMount() {
 		let root = protobuf.Root.fromJSON(AnalysisNameList);

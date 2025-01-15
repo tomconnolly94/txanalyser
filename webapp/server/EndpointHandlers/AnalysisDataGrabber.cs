@@ -1,6 +1,8 @@
 
+using System.Text.Json;
 using Communication;
 using Google.Protobuf;
+using Grpc.Core;
 
 namespace server.EndpointHandlers
 {
@@ -8,35 +10,48 @@ namespace server.EndpointHandlers
     {
 
         private readonly ILogger<AnalysisDataGrabber> _logger;
+        private readonly string outputFileDirectory = "../../statement-analyser/rust/statement-analyser/outputFiles";
 
         public AnalysisDataGrabber(ILogger<AnalysisDataGrabber> logger)
         {
             _logger = logger;
         }
 
+        private Dictionary<string,float>? ReadJsonFromFileAsync(string filePath)
+        {
+            string json = File.ReadAllTextAsync(filePath).Result;
+            try
+            {
+                return JsonSerializer.Deserialize<Dictionary<string, float>>(json);
+            }
+            catch(Exception ex)
+            {
+                _logger.LogError($"error={ex}");
+                return null;
+            }
+        }
+
         public IResult GetAnalysisData(string filename)
-        {            
+        {
+            string filepath = $"{outputFileDirectory}/{filename}";
+            Dictionary<string,float>? rawData = ReadJsonFromFileAsync(filepath);
+
+            if(rawData == null)
+            {
+                return Results.Empty;
+            }
+
             AnalysisData analysisData = new();
 
-            analysisData.Categories.Add("fakeCategory1");
-            analysisData.Categories.Add("fakeCategory2");
-            analysisData.Categories.Add("fakeCategory3");
-            analysisData.Categories.Add("fakeCategory3");
-            analysisData.Categories.Add("fakeCategory3");
-            analysisData.Categories.Add("fakeCategory3");
-            analysisData.Categories.Add("fakeCategory3");
-            analysisData.Categories.Add("fakeCategory3");
-            analysisData.Categories.Add("fakeCategory3");
+            foreach (string key in rawData.Keys)
+            {
+                analysisData.Categories.Add(key);
+            }
 
-            analysisData.Values.Add(5);
-            analysisData.Values.Add(10);
-            analysisData.Values.Add(15);
-            analysisData.Values.Add(15);
-            analysisData.Values.Add(15);
-            analysisData.Values.Add(15);
-            analysisData.Values.Add(15);
-            analysisData.Values.Add(15);
-            analysisData.Values.Add(15);
+            foreach (float value in rawData.Values)
+            {
+                analysisData.Values.Add(value);
+            }
 
             return Results.File(analysisData.ToByteArray(), "application/x-protobuf");
         }

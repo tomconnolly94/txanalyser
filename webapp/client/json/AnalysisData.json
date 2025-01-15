@@ -14,7 +14,7 @@
             },
             "Values": {
               "rule": "repeated",
-              "type": "int32",
+              "type": "float",
               "id": 2
             }
           }
