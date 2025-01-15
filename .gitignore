@@ -56,7 +56,9 @@ obj/
 outputFiles/
 
 # frontend build
-build/js/index.js
-build/css/index.css
-build/tmp/index.scss
-client/json/tmp/*
+# */build/js/*
+# build/css/*
+# build/tmp/*
+
+**/build/**
+**/client/json/tmp/
