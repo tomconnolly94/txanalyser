@@ -1,5 +1,4 @@
 using Microsoft.Extensions.FileProviders;
-using Microsoft.Extensions.Logging;
 using server;
 
 var loggerFactory = LoggerFactory.Create(
@@ -63,4 +62,4 @@ app.UseAuthorization();
 new RouteMapper(ref app);
 
 
-app.Run("http://*:5000");
+app.Run("http://*:8082");

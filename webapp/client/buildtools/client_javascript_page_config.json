@@ -8,7 +8,8 @@
         "node_modules/vue/dist/vue.min.js",
         "js/bus.js",
         "js/analysisListPanel.js",
-        "js/pieChartPanel.js"
+        "js/pieChartPanel.js",
+        "js/uploadStatementsPanel.js"
     ],
     "unused": [
         "node_modules/jquery/dist/jquery.js",

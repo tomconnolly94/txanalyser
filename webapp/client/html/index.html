@@ -30,9 +30,17 @@
                     </div>
                 </div>
                 <div class="row panel" style="border-style: solid;">
-                    <h3>Upload new statements</h3>
-                    <div class="button-container">
-                        <button type="button" class="btn btn-light">Upload Statement</button>
+                    <div id="uploadStatementsPanel" class="panel">
+                        <h3>Upload new statements</h3>
+                        <div id="uploaded-statement-list-container">
+                            <ul>
+                                <li v-for="uploadedStatement in uploadedStatementList">{{ uploadedStatement }}</li>
+                            </ul>
+                        </div>
+                        <div class="button-container">
+                            <!-- <button type="button" class="btn btn-light">Upload Statement</button> -->
+                            <input type="file" @change="uploadNewStatement($event)" />
+                        </div>
                     </div>
                 </div>
             </div>

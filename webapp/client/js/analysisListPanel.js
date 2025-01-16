@@ -22,7 +22,7 @@ new Vue({
 			let AnalysisDataType = root.lookupType("communication.AnalysisData");
 
 			// Send the Protobuf data in a POST request
-			fetch(`http://localhost:5000/api/analysis-data/${analysisId}`, {
+			fetch(`/api/analysis-data/${analysisId}`, {
 				method: 'Get',
 				headers: {
 					"Accept": "application/x-protobuf",
@@ -60,7 +60,7 @@ new Vue({
 		let vueComponent = this;
 
         // Send the Protobuf data in a POST request
-        fetch('http://localhost:5000/api/analysis-listing', {
+        fetch('/api/analysis-listing', {
             method: 'Get',
             headers: {
                 "Accept": "application/x-protobuf",

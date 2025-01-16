@@ -13,8 +13,11 @@ public class RouteMapper
         });
         webApplication.MapGet(AddApiPrefix("analysis-data/{filename}"), delegate (HttpContext context, string filename)
         {
-            // string filename = context.Request.Path.ToString().Split("/").Last();
             return new AnalysisDataGrabber(GetLogger<AnalysisDataGrabber>()).GetAnalysisData(filename);
+        });
+        webApplication.MapPost(AddApiPrefix("upload-file"), delegate (HttpContext context)
+        {
+            return new StatementUploadHandler(GetLogger<StatementUploadHandler>()).HandleFileUpload(context);
         });
     }
 
