@@ -18,7 +18,9 @@ new Vue({
 	methods: {
 		uploadNewStatement: function (event){
 
-			let file = event.target.files[0]
+			let file = event.target.files[0];
+
+			// TODO: check here for duplicate file, dont upload same file twice in same analysis
 
 			if (file) {
 				try {
@@ -40,6 +42,25 @@ new Vue({
 			}
 			else{
 				console.log("Error, could not find a file to upload");
+			}
+		},
+		triggerAnalysis: function (event){
+
+			try {
+				// collate list to proto format
+
+
+
+				// attach proto object to http req and send 
+				fetch('/api/trigger-analysis', {
+					method: 'POST',
+					body: data
+				})
+
+				this.uploadedStatementList.push(file.name);
+			} catch (error) {
+				console.error(error);
+			} finally {
 			}
 		},
 		clearUploadStatementList: function(){

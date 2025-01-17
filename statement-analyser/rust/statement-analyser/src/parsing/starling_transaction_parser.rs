@@ -3,7 +3,7 @@ use crate::structs::transaction::Transaction;
 use csv::StringRecord;
 
 
-pub fn parse_starling_string_records_to_transactions(string_records: Vec<StringRecord>) -> Result<Vec<Transaction>, Box<dyn Error>> {
+pub fn parse_starling_string_records_to_transactions(string_records: &Vec<StringRecord>) -> Result<Vec<Transaction>, Box<dyn Error>> {
 
     let mut transactions = Vec::new();
 

@@ -1,14 +1,23 @@
 use std::{collections::HashMap, error::Error};
 use std::fs;
 
+use csv::StringRecord;
+
 use crate::parsing::csv_reading::read_csv;
 
 
 pub fn load_config() -> Result<HashMap<String, Vec<String>>, Box<dyn Error>> {
 
     let config_file_name = "src/transaction_classification/classification_config.json";
-    let pubs_file_name = "src/transaction_classification/open_pubs.csv";
     let config_file_content: String = fs::read_to_string(config_file_name)?;
+
+    return parse_config(&config_file_content, &read_csv);
+}
+
+
+fn parse_config(config_file_content: &String, read_csv: &dyn Fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>>) -> Result<HashMap<String, Vec<String>>, Box<dyn Error>> {
+
+    let pubs_file_name = "src/transaction_classification/open_pubs.csv".to_string();
 
     let classification_config = match serde_json::from_str::<HashMap<String, Vec<String>>>(&config_file_content) {
         Ok(mut classification_config) => {
@@ -33,3 +42,35 @@ pub fn load_config() -> Result<HashMap<String, Vec<String>>, Box<dyn Error>> {
     };
     Ok(classification_config)
 }
+
+
+
+/***** Unit tests *****/
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_parse_config_valid() {
+        
+        // define test inputs
+        let config_file_content = "{\"config_group_1\": [\"val1\", \"val2\"], \"Pubs\": []}".to_string();
+
+        let fake_read_csv: fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>> = |_in_str: &String| Ok(vec![StringRecord::from(vec!["detail about pub1", "pub1"]), StringRecord::from(vec!["detail about pub2", "pub2"])]);
+
+        // run testable function
+        let config: HashMap<String, Vec<String>> = parse_config(&config_file_content, &fake_read_csv).unwrap();
+
+        // asserts
+        let value_1: &Vec<String> = config.get("config_group_1").unwrap();
+        assert_eq!("val1", value_1.get(0).unwrap());
+        assert_eq!("val2", value_1.get(1).unwrap());
+
+        let value_2: &Vec<String> = config.get("Pubs").unwrap();
+        assert_eq!("pub1", value_2.get(0).unwrap());
+        assert_eq!("pub2", value_2.get(1).unwrap());
+    }
+}
+
+/***** Unit tests *****/

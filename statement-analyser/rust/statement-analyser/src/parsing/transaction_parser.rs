@@ -6,11 +6,11 @@ use crate::parsing::amex_transaction_parser::parse_amex_string_records_to_transa
 use crate::parsing::starling_transaction_parser::parse_starling_string_records_to_transactions;
 use crate::parsing::csv_reading::read_csv;
 
-fn handle_record_parsing(parse: &dyn Fn(Vec<StringRecord>) -> Result<Vec<Transaction>, Box<dyn Error>>, 
+fn handle_record_parsing(parse: &dyn Fn(&Vec<StringRecord>) -> Result<Vec<Transaction>, Box<dyn Error>>, 
     file_transactions: Vec<StringRecord>, 
     all_transactions: &mut Vec<Transaction>) {
 
-    match parse(file_transactions) {
+    match parse(&file_transactions) {
         Ok(mut amex_transactions) => {
             let transaction_count = amex_transactions.len();
             all_transactions.append(&mut amex_transactions);
