@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+package communication;
+
+message AnalysisRequest {
+    repeated string InputFiles=1;
+}

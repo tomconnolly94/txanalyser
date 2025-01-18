@@ -19,6 +19,10 @@ public class RouteMapper
         {
             return new StatementUploadHandler(GetLogger<StatementUploadHandler>()).HandleFileUpload(context);
         });
+        webApplication.MapGet(AddApiPrefix("trigger-analysis"), delegate (HttpContext context)
+        {
+            return new AnalysisRunner(GetLogger<AnalysisRunner>()).TriggerAnalysisRun(context);
+        });
     }
 
     private static string AddApiPrefix(string apiSuffix)

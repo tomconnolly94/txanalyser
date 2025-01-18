@@ -48,16 +48,23 @@ new Vue({
 
 			try {
 				// collate list to proto format
+				let root = protobuf.Root.fromJSON(AnalysisRequest);
+				let AnalysisRequestType = root.lookupType("communication.AnalysisRequest");
 
-
+				// Encode a message to an Uint8Array (browser) or Buffer (node)
+        		var analysisRequest = AnalysisRequestType.create({ InputFiles: ["hello1", "hello2"] }); // or use .fromObject if conversion is necessary
+				var encodedAnalysisRequest = AnalysisRequestType.encode(analysisRequest).finish();
+				// ... do something with buffer
+				console.log(`encodedAnalysisRequest: ${encodedAnalysisRequest}`);
 
 				// attach proto object to http req and send 
-				fetch('/api/trigger-analysis', {
-					method: 'POST',
-					body: data
-				})
-
-				this.uploadedStatementList.push(file.name);
+				fetch(`/api/trigger-analysis?${encodedAnalysisRequest}`, {
+					method: 'GET'
+				}).then(function(response){
+					console.log(response);
+				}).catch(function(error){
+					console.log(error);
+				});
 			} catch (error) {
 				console.error(error);
 			} finally {

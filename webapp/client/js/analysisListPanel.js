@@ -25,8 +25,10 @@ new Vue({
 			fetch(`/api/analysis-data/${analysisId}`, {
 				method: 'Get',
 				headers: {
-					"Accept": "application/x-protobuf",
+					'Content-Type': 'application/x-protobuf',  // Indicate Protobuf content
+					// "Accept": "application/x-protobuf",
 				},
+				body: buffer  // Send the binary Protobuf data
 			})
 			.then(response => response.arrayBuffer())  // Get the response as an array buffer
 			.then(responseData => {

@@ -15,6 +15,7 @@
     <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="4.7.1" />
     <Protobuf Include="..\proto\AnalysisNameList.proto" GrpcServices="Server" />
     <Protobuf Include="..\proto\AnalysisData.proto" GrpcServices="Server" />
+    <Protobuf Include="..\proto\AnalysisRequest.proto" GrpcServices="Server" />
 
   </ItemGroup>
 
