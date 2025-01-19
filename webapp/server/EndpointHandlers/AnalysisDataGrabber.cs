@@ -10,11 +10,12 @@ namespace server.EndpointHandlers
     {
 
         private readonly ILogger<AnalysisDataGrabber> _logger;
-        private readonly string outputFileDirectory = "../../statement-analyser/rust/statement-analyser/outputFiles";
+        private readonly string statementAnalyserPath;
 
-        public AnalysisDataGrabber(ILogger<AnalysisDataGrabber> logger)
+        public AnalysisDataGrabber(ILogger<AnalysisDataGrabber> logger, IConfigurationRoot configuration)
         {
             _logger = logger;
+            statementAnalyserPath = configuration.GetValue<string>("StatementAnalyserDirectory") ?? "";
         }
 
         private Dictionary<string,float>? ReadJsonFromFileAsync(string filePath)
@@ -33,7 +34,8 @@ namespace server.EndpointHandlers
 
         public IResult GetAnalysisData(string filename)
         {
-            string filepath = $"{outputFileDirectory}/{filename}";
+            _logger.LogInformation("GetAnalysisData called.");
+            string filepath = $"{statementAnalyserPath}/outputFiles/{filename}";
             Dictionary<string,float>? rawData = ReadJsonFromFileAsync(filepath);
 
             if(rawData == null)

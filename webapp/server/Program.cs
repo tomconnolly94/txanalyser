@@ -1,6 +1,18 @@
 using Microsoft.Extensions.FileProviders;
 using server;
 
+string ASPNETCORE_ENVIRONMENT = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "";
+string appsettingsJsonFile = ASPNETCORE_ENVIRONMENT == "Production" ? "appsettings.Production.json" : "appsettings.json";
+
+var configuration = new ConfigurationBuilder()
+        .SetBasePath(Directory.GetCurrentDirectory())
+        .AddJsonFile(appsettingsJsonFile, optional: false, reloadOnChange: true)
+        .AddEnvironmentVariables()
+        .Build();
+
+
+var StatementAnalyserDirectory = configuration.GetValue<string>("StatementAnalyserDirectory");
+
 var loggerFactory = LoggerFactory.Create(
     builder => builder
         // add console as logging target
@@ -10,6 +22,10 @@ var loggerFactory = LoggerFactory.Create(
         // set minimum level to log
         .SetMinimumLevel(LogLevel.Debug));
 var logger = loggerFactory.CreateLogger<Program>();
+
+logger.LogInformation($"ASPNETCORE_ENVIRONMENT={ASPNETCORE_ENVIRONMENT}");
+logger.LogInformation($"appsettingsJsonFile={appsettingsJsonFile}");
+logger.LogInformation($"StatementAnalyserDirectory={StatementAnalyserDirectory}");
 
 
 WebApplicationOptions webApplicationOptions = new()
@@ -59,7 +75,7 @@ app.UseStaticFiles(new StaticFileOptions
 });
 app.UseHttpsRedirection();
 app.UseAuthorization();
-new RouteMapper(ref app);
+new RouteMapper(ref app, configuration);
 
 
 app.Run("http://*:8082");

@@ -9,15 +9,19 @@ namespace server.EndpointHandlers
     {
 
         private readonly ILogger<AnalysisLister> _logger;
+        private readonly string statementAnalyserPath;
 
-        public AnalysisLister(ILogger<AnalysisLister> logger)
+        public AnalysisLister(ILogger<AnalysisLister> logger, IConfigurationRoot configuration)
         {
             _logger = logger;
+            statementAnalyserPath = configuration.GetValue<string>("StatementAnalyserDirectory") ?? "";
         }
 
         public IResult GetAllAnalysisItemNames()
         {
-            string[] allfiles = Directory.GetFiles("../../statement-analyser/rust/statement-analyser/outputFiles", "*.*", SearchOption.AllDirectories);
+            _logger.LogInformation("GetAllAnalysisItemNames called.");
+
+            string[] allfiles = Directory.GetFiles($"{statementAnalyserPath}/outputFiles", "*.*", SearchOption.AllDirectories);
             
             AnalysisNameList analysisNameList = new();
 

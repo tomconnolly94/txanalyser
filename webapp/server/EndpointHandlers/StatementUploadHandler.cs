@@ -9,19 +9,22 @@ namespace server.EndpointHandlers
     {
 
         private readonly ILogger<StatementUploadHandler> _logger;
+        private readonly string statementAnalyserPath;
 
-        public StatementUploadHandler(ILogger<StatementUploadHandler> logger)
+        public StatementUploadHandler(ILogger<StatementUploadHandler> logger, IConfigurationRoot configuration)
         {
             _logger = logger;
+            statementAnalyserPath = configuration.GetValue<string>("StatementAnalyserDirectory") ?? "";
         }
 
         public IResult HandleFileUpload(HttpContext httpContext)
         {
+            _logger.LogInformation("HandleFileUpload called.");
             HttpRequest request = httpContext.Request;
             var file = request.Form.Files[0];
             _logger.LogInformation($"File upload received file={file.FileName}");
 
-            var uploadedFileDirectory = "../../statement-analyser/rust/statement-analyser/inputFiles";
+            var uploadedFileDirectory = $"{statementAnalyserPath}/inputFiles";
             var uploadedFileName = $"{uploadedFileDirectory}/{file.FileName}";
             _logger.LogInformation($"File saved to {uploadedFileName}");
 

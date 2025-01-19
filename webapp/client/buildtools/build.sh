@@ -1,6 +1,6 @@
 #!/bin/bash
 
-SCRIPT_DIR=$(basename "$0")
+SCRIPT_DIR=$(dirname "$0")
 
 # move to script dir
 cd $SCRIPT_DIR

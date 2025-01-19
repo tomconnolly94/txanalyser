@@ -15,17 +15,17 @@ namespace server.EndpointHandlers
         private readonly ILogger<AnalysisRunner> _logger;
         private readonly string statementAnalyserPath;
 
-        public AnalysisRunner(ILogger<AnalysisRunner> logger)
+        public AnalysisRunner(ILogger<AnalysisRunner> logger, IConfigurationRoot configuration)
         {
             _logger = logger;
-            statementAnalyserPath = "../../statement-analyser/rust/statement-analyser";
+            statementAnalyserPath = configuration.GetValue<string>("StatementAnalyserDirectory") ?? "";
         }
 
         public IResult TriggerAnalysisRun(HttpContext httpContext)
         {
+            _logger.LogInformation("TriggerAnalysisRun called.");
             HttpRequest request = httpContext.Request;
             var queryString = request.QueryString;
-            _logger.LogInformation("TriggerAnalysisRun hit!");
 
             // get list of byte values as strings
             List<string> queryList = [.. queryString.ToString()[1..].Split(",")];

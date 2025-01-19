@@ -5,23 +5,23 @@ namespace server;
 
 public class RouteMapper
 {
-    public RouteMapper(ref WebApplication webApplication)
+    public RouteMapper(ref WebApplication webApplication, IConfigurationRoot configuration)
     {
         webApplication.MapGet(AddApiPrefix("analysis-listing"), delegate (HttpContext context)
         {
-            return new AnalysisLister(GetLogger<AnalysisLister>()).GetAllAnalysisItemNames();
+            return new AnalysisLister(GetLogger<AnalysisLister>(), configuration).GetAllAnalysisItemNames();
         });
         webApplication.MapGet(AddApiPrefix("analysis-data/{filename}"), delegate (HttpContext context, string filename)
         {
-            return new AnalysisDataGrabber(GetLogger<AnalysisDataGrabber>()).GetAnalysisData(filename);
+            return new AnalysisDataGrabber(GetLogger<AnalysisDataGrabber>(), configuration).GetAnalysisData(filename);
         });
         webApplication.MapPost(AddApiPrefix("upload-file"), delegate (HttpContext context)
         {
-            return new StatementUploadHandler(GetLogger<StatementUploadHandler>()).HandleFileUpload(context);
+            return new StatementUploadHandler(GetLogger<StatementUploadHandler>(), configuration).HandleFileUpload(context);
         });
         webApplication.MapGet(AddApiPrefix("trigger-analysis"), delegate (HttpContext context)
         {
-            return new AnalysisRunner(GetLogger<AnalysisRunner>()).TriggerAnalysisRun(context);
+            return new AnalysisRunner(GetLogger<AnalysisRunner>(), configuration).TriggerAnalysisRun(context);
         });
     }
 
