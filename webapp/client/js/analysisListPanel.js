@@ -25,10 +25,10 @@ new Vue({
 			fetch(`/api/analysis-data/${analysisId}`, {
 				method: 'Get',
 				headers: {
-					'Content-Type': 'application/x-protobuf',  // Indicate Protobuf content
-					// "Accept": "application/x-protobuf",
+					// 'Content-Type': 'application/x-protobuf',  // Indicate Protobuf content
+					"Accept": "application/x-protobuf",
 				},
-				body: buffer  // Send the binary Protobuf data
+				// body: buffer  // Send the binary Protobuf data
 			})
 			.then(response => response.arrayBuffer())  // Get the response as an array buffer
 			.then(responseData => {
@@ -54,34 +54,42 @@ new Vue({
 				console.error('Error sending Protobuf data:', error);
 			});
 
+		},
+		reloadAnalysisList: function (){
+			let root = protobuf.Root.fromJSON(AnalysisNameList);
+			let AnalysisNameListType = root.lookupType("communication.AnalysisNameList");
+			let vueComponent = this;
+
+			// Send the Protobuf data in a POST request
+			fetch('/api/analysis-listing', {
+				method: 'Get',
+				headers: {
+					"Accept": "application/x-protobuf",
+				},
+			})
+			.then(response => response.arrayBuffer())  // Get the response as an array buffer
+			.then(responseData => {
+
+				// Deserialize the Protobuf response
+				let responseAsUintArr = new Uint8Array(responseData);
+
+				let errMsg = AnalysisNameListType.verify(responseAsUintArr);
+				if (errMsg)
+					throw Error(errMsg);
+
+				vueComponent.analysisListItems = AnalysisNameListType.decode(responseAsUintArr).analysisName;
+			})
+			.catch(error => {
+				console.error('Error sending Protobuf data:', error);
+			});
 		}
 	},
 	beforeMount() {
-		let root = protobuf.Root.fromJSON(AnalysisNameList);
-        let AnalysisNameListType = root.lookupType("communication.AnalysisNameList");
-		let vueComponent = this;
-
-        // Send the Protobuf data in a POST request
-        fetch('/api/analysis-listing', {
-            method: 'Get',
-            headers: {
-                "Accept": "application/x-protobuf",
-            },
-        })
-		.then(response => response.arrayBuffer())  // Get the response as an array buffer
-		.then(responseData => {
-
-			// Deserialize the Protobuf response
-			let responseAsUintArr = new Uint8Array(responseData);
-
-			let errMsg = AnalysisNameListType.verify(responseAsUintArr);
-			if (errMsg)
-				throw Error(errMsg);
-
-			vueComponent.analysisListItems = AnalysisNameListType.decode(responseAsUintArr).analysisName;
-		})
-		.catch(error => {
-			console.error('Error sending Protobuf data:', error);
+		this.reloadAnalysisList();
+	},
+	mounted(){
+		Vue.prototype.$bus.$on('reloadAnalysisList', (payload) => {
+			this.reloadAnalysisList();
 		});
 	}
 });

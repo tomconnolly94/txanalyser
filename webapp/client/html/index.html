@@ -39,7 +39,7 @@
                         </div>
                         <div class="button-container row">
                             <div class="button-container col-sm-5">
-                                <input type="file" @change="uploadNewStatement($event)" />
+                                <input id="fileInput" type="file" @change="uploadNewStatement($event)" />
                             </div>
 
                             <div class="button-container col-sm-6">
@@ -52,6 +52,18 @@
             <div class="col-lg-7">
                 <div id="pie-chart-panel" class="row panel" v-show="pieChartPanelVisible">
                     <canvas id="pie-chart-canvas"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div id="logListPanel" class="container panel panel-default custom-panel">
+                <h2>Log list:</h2>
+                <div id="logListContainer">
+                    <ul class="dataPanel">
+                        <li v-for="logFileName in logFileNameList">
+                            <a v-bind:href="'/logs/'+ logFileName">{{logFileName}}</a>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </div>

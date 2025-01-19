@@ -35,6 +35,8 @@ new Vue({
 					})
 
 					this.uploadedStatementList.push(file.name);
+					event.target.value = "";
+
 				} catch (error) {
 					console.error(error);
 				} finally {
@@ -50,9 +52,10 @@ new Vue({
 				// collate list to proto format
 				let root = protobuf.Root.fromJSON(AnalysisRequest);
 				let AnalysisRequestType = root.lookupType("communication.AnalysisRequest");
+				let vueComponent = this;
 
 				// Encode a message to an Uint8Array (browser) or Buffer (node)
-        		var analysisRequest = AnalysisRequestType.create({ InputFiles: ["hello1", "hello2"] }); // or use .fromObject if conversion is necessary
+        		var analysisRequest = AnalysisRequestType.create({ InputFiles: this.uploadedStatementList }); // or use .fromObject if conversion is necessary
 				var encodedAnalysisRequest = AnalysisRequestType.encode(analysisRequest).finish();
 				// ... do something with buffer
 				console.log(`encodedAnalysisRequest: ${encodedAnalysisRequest}`);
@@ -62,6 +65,9 @@ new Vue({
 					method: 'GET'
 				}).then(function(response){
 					console.log(response);
+					vueComponent.clearUploadStatementList();
+
+					Vue.prototype.$bus.$emit('reloadAnalysisList');
 				}).catch(function(error){
 					console.log(error);
 				});

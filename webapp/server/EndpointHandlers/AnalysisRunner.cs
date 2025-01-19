@@ -13,10 +13,12 @@ namespace server.EndpointHandlers
     {
 
         private readonly ILogger<AnalysisRunner> _logger;
+        private readonly string statementAnalyserPath;
 
         public AnalysisRunner(ILogger<AnalysisRunner> logger)
         {
             _logger = logger;
+            statementAnalyserPath = "../../statement-analyser/rust/statement-analyser";
         }
 
         public IResult TriggerAnalysisRun(HttpContext httpContext)
@@ -31,34 +33,25 @@ namespace server.EndpointHandlers
             byte[] newSequence = [.. queryList.Select(val => (byte) int.Parse(val))];
             // parse AnalysisRequest from byte array
             AnalysisRequest analysisRequest = AnalysisRequest.Parser.ParseFrom(newSequence);
+            // add file paths to files
+            IEnumerable<string> requestFilesWithPath = analysisRequest.InputFiles.Select(file => $"inputFiles/{file}");
+            string argString = string.Join(" ", requestFilesWithPath);
 
-            foreach(var reqFile in analysisRequest.InputFiles)
-            {
-                _logger.LogInformation($"reqFile={reqFile}");
-            }
-
-
-            _logger.LogInformation($"../../statement-analyser/rust/statement-analyser/target/debug/statement-analyser {string.Join(" ", analysisRequest.InputFiles)}");
+            _logger.LogInformation($"{statementAnalyserPath}/target/debug/statement-analyser {argString}");
 
             var proc = new Process 
             {
                 StartInfo = new ProcessStartInfo
                 {
-                    FileName = "../../statement-analyser/rust/statement-analyser/target/debug/statement-analyser",
-                    Arguments = string.Join(" ", analysisRequest.InputFiles),
-                    UseShellExecute = false,
-                    RedirectStandardOutput = true,
+                    WorkingDirectory = $"{statementAnalyserPath}",
+                    FileName = "target/debug/statement-analyser",
+                    Arguments = argString,
+                    UseShellExecute = true,
+                    RedirectStandardOutput = false,
                     CreateNoWindow = true
                 }
             };
             proc.Start();
-            while (!proc.StandardOutput.EndOfStream)
-            {
-                string line = proc.StandardOutput.ReadLine();
-                // do something with line
-
-                _logger.LogInformation($"line={line}");
-            }
 
             
             return Results.Ok();
