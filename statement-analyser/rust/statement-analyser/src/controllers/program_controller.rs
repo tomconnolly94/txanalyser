@@ -25,7 +25,7 @@ pub fn execute_program(statement_filenames: Vec<String>) -> Result<(), Box<dyn E
     if transactions.is_empty() {
         return Err(format!("Failed to parse any transactions").into());
     }
-    log::info!("Successfully parsed {tx_count} transactions from {file_count} files.", tx_count=transactions.len(), file_count=statement_filenames.len() - 1);
+    log::info!("Successfully parsed {tx_count} transactions from {file_count} files.", tx_count=transactions.len(), file_count=statement_filenames.len());
 
     let classification_config: HashMap<String, Vec<String>> = match load_config() {
         Ok(classification_config) => classification_config,
@@ -51,7 +51,7 @@ pub fn execute_program(statement_filenames: Vec<String>) -> Result<(), Box<dyn E
     let (earliest_date, latest_date) = match extract_earliest_and_latest_dates_from_transactions(&transactions) {
         Ok(dates) => dates,
         Err(error) => {
-            log::error!("Error during load_config() error={error}", error=error);
+            log::error!("Error during extract_earliest_and_latest_dates_from_transactions() error={error}", error=error);
             (String::new(), String::new())
         },
     };
