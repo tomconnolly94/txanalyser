@@ -17,8 +17,8 @@ WORKDIR $PROJDIR
 COPY webapp $WEBAPP_DIR
 COPY statement-analyser/rust/statement-analyser $TXANALYSER_DIR
 
-# install bash, npm,   (protoc compatibility package) and build-base (rust build tools)
-RUN apk update && apk add npm curl grpc-plugins gcc rust cargo
+# install apk dependencies
+RUN apk update && apk add npm grpc-plugins gcc rust cargo
 
 # Set environment variables for the built/installed protoc and grpc_csharp_plugin binaries
 ENV PROTOBUF_PROTOC=/usr/bin/protoc
