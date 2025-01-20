@@ -1,8 +1,12 @@
 # base image
 FROM mcr.microsoft.com/dotnet/sdk:9.0-alpine
 
-# set env vars
+# set general env vars
 ENV ASPNETCORE_ENVIRONMENT="Production"
+ENV ENVIRONMENT="Production"
+# Set environment variables for the built/installed protoc and grpc_csharp_plugin binaries
+ENV PROTOBUF_PROTOC=/usr/bin/protoc
+ENV GRPC_PROTOC_PLUGIN=/usr/bin/grpc_csharp_plugin
 
 ARG PROJDIR=/proj-dir
 ARG WEBAPP_DIR=$PROJDIR/webapp
@@ -19,10 +23,6 @@ COPY statement-analyser/rust/statement-analyser $TXANALYSER_DIR
 
 # install apk dependencies
 RUN apk update && apk add npm grpc-plugins gcc rust cargo
-
-# Set environment variables for the built/installed protoc and grpc_csharp_plugin binaries
-ENV PROTOBUF_PROTOC=/usr/bin/protoc
-ENV GRPC_PROTOC_PLUGIN=/usr/bin/grpc_csharp_plugin
 
 # change working directory to "statement-analyser" and build program
 WORKDIR $TXANALYSER_DIR
