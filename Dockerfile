@@ -26,6 +26,7 @@ ENV GRPC_PROTOC_PLUGIN=/usr/bin/grpc_csharp_plugin
 
 # change working directory to "statement-analyser" and build program
 WORKDIR $TXANALYSER_DIR
+RUN cargo test
 RUN cargo build
 
 # build frontend files
