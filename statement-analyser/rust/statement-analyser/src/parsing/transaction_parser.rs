@@ -51,3 +51,5 @@ pub fn get_transactions(statement_files: &Vec<String>) -> Result<Vec<Transaction
     }
     Ok(all_transactions)
 }
+
+

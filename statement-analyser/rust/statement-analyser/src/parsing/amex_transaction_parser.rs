@@ -1,7 +1,7 @@
 use std::error::Error;
 use crate::structs::transaction::Transaction;
-use chrono::NaiveDate;
 use csv::StringRecord;
+use super::config_parser::parse_transaction_date;
 
 
 pub fn parse_amex_string_records_to_transactions(string_records: &Vec<StringRecord>) -> Result<Vec<Transaction>, Box<dyn Error>> {
@@ -17,16 +17,17 @@ pub fn parse_amex_string_records_to_transactions(string_records: &Vec<StringReco
             return Err(format!("Failed to parse transaction value from transaction=`{tx_description}` value=`{raw_tx_value}`", tx_description=&tx_description, raw_tx_value=raw_tx_value).into());
         }
 
-        // TODO: also defined in controllers/date_extraction_controllers.rs, should this be defined somewhere global?
-        let date_format = "%d/%m/%Y";
-        let date = string_record[0].to_string();
+        let date = match parse_transaction_date(&string_record[0].to_string()){
+            Ok(date) => date,
+            Err(_err) => String::from("")
+        };
 
-        if NaiveDate::parse_from_str(&date, date_format).is_err(){
+        if date == ""{
             return Err(format!("Failed to parse transaction date from transaction=`{tx_description}` date=`{date}`", tx_description=&tx_description, date=&date).into());
         }
 
         let transaction = Transaction {
-            date: date,
+            date,
             description: string_record[1].to_string(),
             value: tx_value_result.unwrap() // safe to unwrap because of Err check above
         };

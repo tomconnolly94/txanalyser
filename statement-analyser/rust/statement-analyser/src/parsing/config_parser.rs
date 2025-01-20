@@ -1,6 +1,7 @@
 use std::{collections::HashMap, error::Error};
 use std::fs;
 
+use chrono::NaiveDate;
 use csv::StringRecord;
 
 use crate::parsing::csv_reading::read_csv;
@@ -31,18 +32,37 @@ fn parse_config(config_file_content: &String, read_csv: &dyn Fn(&String) -> Resu
                 },
             };
 
-            // unwrap here risks crashing if the field does not exist
-            classification_config.get_mut("Pubs").unwrap().append(&mut pub_names);
-            classification_config
+            if !classification_config.contains_key("Pubs"){
+                HashMap::new()
+            }
+            else{
+                classification_config.get_mut("Pubs").unwrap().append(&mut pub_names);
+                classification_config
+            }
         },
         Err(error) => {
             log::error!("Fatal problem encountered when loading config from file error={error}", error=error);
             HashMap::new()
         },
     };
+
+    if classification_config.is_empty(){
+        return Err("When parsing classification_config, found nothing.".into());
+    }
     Ok(classification_config)
 }
 
+pub fn parse_transaction_date(raw_date: &String) -> Result<String,String>{
+
+    // TODO: also defined in controllers/date_extraction_controllers.rs, should this be defined somewhere global?
+    let date_format = "%d/%m/%Y";
+    let date = raw_date.to_string();
+
+    if NaiveDate::parse_from_str(&date, date_format).is_err(){
+        return Err(format!("Failed to parse transaction date=`{date}`", date=&date).into());
+    }
+    Ok(date)
+}
 
 
 /***** Unit tests *****/
@@ -70,6 +90,36 @@ mod tests {
         let value_2: &Vec<String> = config.get("Pubs").unwrap();
         assert_eq!("pub1", value_2.get(0).unwrap());
         assert_eq!("pub2", value_2.get(1).unwrap());
+    }
+
+    #[test]
+    fn test_parse_config_missing_pubs_field() {
+        
+        // define test inputs
+        let config_file_content = "{\"config_group_1\": [\"val1\", \"val2\"]}".to_string();
+
+        let fake_read_csv: fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>> = |_in_str: &String| Ok(vec![StringRecord::from(vec!["detail about pub1", "pub1"]), StringRecord::from(vec!["detail about pub2", "pub2"])]);
+
+        // run testable function
+        let result = parse_config(&config_file_content, &fake_read_csv);
+
+        // asserts
+        assert!(result.is_err());
+    }
+
+    #[test]
+    fn test_parse_config_read_csv_fail() {
+        
+        // define test inputs
+        let config_file_content = "{\"config_group_1\": [\"val1\", \"val2\"]}".to_string();
+
+        let fake_read_csv: fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>> = |_in_str: &String| Err("read_csv failed.".into());
+
+        // run testable function
+        let result = parse_config(&config_file_content, &fake_read_csv);
+
+        // asserts
+        assert!(result.is_err());
     }
 }
 
