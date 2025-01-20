@@ -16,14 +16,14 @@ docker rm tx-analyser
 docker build -t tx-analyser .
 
 # exit if docker build fails
-if [[ $? -ne 0 ]] ; then
+if [ $? -ne 0 ] ; then
     exit 1
 fi
 
 docker run -p 8082:8082 --name tx-analyser -d tx-analyser:latest
 
 # exit if docker run fails
-if [[ $? -ne 0 ]] ; then
+if [ $? -ne 0 ] ; then
     exit 2
 fi
 
