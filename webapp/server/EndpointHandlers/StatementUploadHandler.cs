@@ -1,8 +1,4 @@
 
-using System;
-using Communication;
-using Google.Protobuf;
-
 namespace server.EndpointHandlers
 {
     public class StatementUploadHandler

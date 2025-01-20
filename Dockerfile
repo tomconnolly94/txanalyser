@@ -1,6 +1,5 @@
-# Take a base image from the public Docker Hub repositories
-FROM mcr.microsoft.com/dotnet/sdk:9.0-alpine AS build-env
-# Navigate to the “/app” folder (create if not exists)
+# base image
+FROM mcr.microsoft.com/dotnet/sdk:9.0-alpine
 
 # set env vars
 ENV ASPNETCORE_ENVIRONMENT="Production"
@@ -18,23 +17,20 @@ WORKDIR $PROJDIR
 COPY webapp $WEBAPP_DIR
 COPY statement-analyser/rust/statement-analyser $TXANALYSER_DIR
 
-# # install bash
-RUN apk add bash
+# install bash, npm,   (protoc compatibility package) and build-base (rust build tools)
+RUN apk update && apk add npm curl grpc-plugins gcc rust cargo
 
-# # install npm
-RUN apk add npm
-
-# install protoc compatibility package
-RUN apk add gcompat
+# Set environment variables for the built/installed protoc and grpc_csharp_plugin binaries
+ENV PROTOBUF_PROTOC=/usr/bin/protoc
+ENV GRPC_PROTOC_PLUGIN=/usr/bin/grpc_csharp_plugin
 
 # change working directory to "statement-analyser" and build program
 WORKDIR $TXANALYSER_DIR
-RUN apk add build-base
-RUN curl https://sh.rustup.rs -sSf | /bin/sh -s -- -y
-RUN $HOME/.cargo/bin/cargo build
+RUN cargo build
 
 # build frontend files
-RUN /proj-dir/webapp/client/buildtools/build.sh
+WORKDIR $WEBAPP_CLIENT_DIR
+RUN npm install && cd buildtools && ./build.sh
 
 # make directories that the dotnet server depends on
 RUN mkdir -p $TXANALYSER_DIR/outputFiles
@@ -44,5 +40,5 @@ RUN mkdir -p $TXANALYSER_DIR/inputFiles
 WORKDIR $WEBAPP_SERVER_DIR
 RUN dotnet restore && dotnet publish -c Release -o out
 
-# # run the dll
+# run the dll
 ENTRYPOINT ["dotnet", "bin/Release/net9.0/server.dll"]

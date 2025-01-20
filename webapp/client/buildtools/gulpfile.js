@@ -19,11 +19,13 @@ var production_arg = (argv.production === undefined) ? false : true;
 //global variables
 var is_production = production_arg || process.env.NODE_ENV == "production"
 var path_to_root = "..";
-var css_out_directory = path_to_root + "/build/css";
+var build_dir = `${path_to_root}/build`;
+var css_out_directory = `${build_dir}/css`;
 //var compiled_font_directory = path_to_root + "/public/dist/fonts";
-var js_out_directory = path_to_root + "/build/js/";
+var js_out_directory = `${build_dir}/js`;
 var non_page_config_lists = [ "all", "unused"];
-var json_tmp_dir = "../json/tmp";
+var json_dir = `${path_to_root}/json`;
+var json_tmp_dir = `${json_dir}/tmp`;
 
 
 function add_relative_root_path(item){
@@ -46,6 +48,8 @@ gulp.task('css', function(done) {
 	var page_promises = [];
 	var delete_tmp_folder = false;
 	
+	// if it doesnt exist, create build folder
+	if (!fs.existsSync(build_dir)) { fs.mkdirSync(build_dir); }
 	//if it doesnt exist, create tmp folder to hold page scss config files
 	if (!fs.existsSync(tmp_page_scss_config_folder)) { fs.mkdirSync(tmp_page_scss_config_folder); }
 
@@ -103,14 +107,18 @@ gulp.task('css', function(done) {
 function deleteAllFilesInDirectory(directory, done){
 
 	fs.readdir(directory, (err, files) => {
-		if (err) throw err;
+		if (err){
+			console.log(err)
+			done();
+			return;
+		};
 
 		let del_promises = [];
 
 		for (const file of files) {
 			del_promises.push(new Promise(function(resolve, reject){
 				fs.unlink(path.join(json_tmp_dir, file), (err) => {
-					if (err) reject(err);
+					if (err) console.log(err);
 					resolve();
 				});
 			}));
@@ -139,6 +147,8 @@ function buildNamedJsonFiles(done){
 	var page_names = Object.keys(client_json_page_config);
 	var universal_json_files = client_json_page_config["all"];
 	var script_promises = [];
+	// if it doesnt exist, create build folder
+	if (!fs.existsSync(json_dir)) { fs.mkdirSync(json_dir); }
 
 	deleteAllFilesInDirectory(json_tmp_dir, function() {
 
@@ -182,6 +192,8 @@ function buildjson(done){
 	var client_json_page_config = JSON.parse(fs.readFileSync('client_json_page_config.json', 'utf8'))
 	var page_names = Object.keys(client_json_page_config);
 	var page_promises = [];
+	// if it doesnt exist, create build folder
+	if (!fs.existsSync(build_dir)) { fs.mkdirSync(build_dir); }
 
 	for(var page_name_index = 0; page_name_index < page_names.length; page_name_index++){
 
@@ -236,6 +248,9 @@ function buildjson(done){
 // gulp.task('js', gulp.series('json'), function(done) {
 function buildjs(done){
 
+	// if it doesnt exist, create build folder
+	if (!fs.existsSync(build_dir)) { fs.mkdirSync(build_dir); }
+	if (!fs.existsSync(js_out_directory)) { fs.mkdirSync(js_out_directory); }
 	var client_javascript_page_config = JSON.parse(fs.readFileSync('client_javascript_page_config.json', 'utf8'))
 	var page_names = Object.keys(client_javascript_page_config);
 	var universal_javascript_files = client_javascript_page_config["all"];

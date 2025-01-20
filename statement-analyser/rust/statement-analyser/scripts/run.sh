@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 
 script_dir=$(dirname "$0")
 project_dir=$script_dir/../
