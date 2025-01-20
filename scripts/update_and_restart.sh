@@ -11,7 +11,20 @@ docker stop tx-analyser
 # remove the previous container
 docker rm tx-analyser
 
+# rebuild and restart containers in daemon mode, relies on volume "etfbot-db-volume" existing
+# docker build --no-cache -t etfbot .
 docker build -t tx-analyser .
-docker run -it -p 8082:8082 --name tx-analyser tx-analyser
+
+# exit if docker build fails
+if [[ $? -ne 0 ]] ; then
+    exit 1
+fi
+
+docker run -p 8082:8082 --name tx-analyser -d tx-analyser:latest
+
+# exit if docker run fails
+if [[ $? -ne 0 ]] ; then
+    exit 2
+fi
 
 cd -
