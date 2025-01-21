@@ -1,18 +1,19 @@
 # base image
 FROM mcr.microsoft.com/dotnet/sdk:9.0-alpine
 
-# set general env vars
-ENV ASPNETCORE_ENVIRONMENT="Production"
-ENV ENVIRONMENT="Production"
-# Set environment variables for the built/installed protoc and grpc_csharp_plugin binaries
-ENV PROTOBUF_PROTOC=/usr/bin/protoc
-ENV GRPC_PROTOC_PLUGIN=/usr/bin/grpc_csharp_plugin
-
 ARG PROJDIR=/proj-dir
 ARG WEBAPP_DIR=$PROJDIR/webapp
 ARG WEBAPP_CLIENT_DIR=$PROJDIR/webapp/client
 ARG WEBAPP_SERVER_DIR=$PROJDIR/webapp/server
 ARG TXANALYSER_DIR=$PROJDIR/statement-analyser
+ARG ANALYSIS_OUTPUT_DIR
+
+# set general env vars
+ENV ENVIRONMENT="Production"
+ENV ANALYSIS_OUTPUT_DIR=$ANALYSIS_OUTPUT_DIR
+# Set environment variables for the built/installed protoc and grpc_csharp_plugin binaries
+ENV PROTOBUF_PROTOC=/usr/bin/protoc
+ENV GRPC_PROTOC_PLUGIN=/usr/bin/grpc_csharp_plugin
 
 # Set the working directory to $PROJDIR
 WORKDIR $PROJDIR
@@ -34,7 +35,7 @@ WORKDIR $WEBAPP_CLIENT_DIR
 RUN npm install && cd buildtools && ./build.sh
 
 # make directories that the dotnet server depends on
-RUN mkdir -p $TXANALYSER_DIR/outputFiles
+RUN mkdir -p $ANALYSIS_OUTPUT_DIR
 RUN mkdir -p $TXANALYSER_DIR/inputFiles
 
 # change working directory to "server", install dotnet dependencies and build the server

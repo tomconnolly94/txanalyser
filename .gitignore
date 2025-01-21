@@ -52,13 +52,10 @@ Thumbs.db
 bin/
 obj/
 
-# results of statement analysis
+# input and outputs of statement-analysis
 outputFiles/
+inputFiles/
 
 # frontend build
-# */build/js/*
-# build/css/*
-# build/tmp/*
-
 **/build/**
 **/client/json/tmp/

@@ -1,8 +1,8 @@
 using Microsoft.Extensions.FileProviders;
 using server;
 
-string ASPNETCORE_ENVIRONMENT = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") ?? "";
-string appsettingsJsonFile = ASPNETCORE_ENVIRONMENT == "Production" ? "appsettings.Production.json" : "appsettings.json";
+string ENVIRONMENT = Environment.GetEnvironmentVariable("ENVIRONMENT") ?? "";
+string appsettingsJsonFile = ENVIRONMENT == "Production" ? "appsettings.Production.json" : "appsettings.json";
 
 var configuration = new ConfigurationBuilder()
         .SetBasePath(Directory.GetCurrentDirectory())
@@ -11,7 +11,6 @@ var configuration = new ConfigurationBuilder()
         .Build();
 
 
-var StatementAnalyserDirectory = configuration.GetValue<string>("StatementAnalyserDirectory");
 
 var loggerFactory = LoggerFactory.Create(
     builder => builder
@@ -23,9 +22,8 @@ var loggerFactory = LoggerFactory.Create(
         .SetMinimumLevel(LogLevel.Debug));
 var logger = loggerFactory.CreateLogger<Program>();
 
-logger.LogInformation($"ASPNETCORE_ENVIRONMENT={ASPNETCORE_ENVIRONMENT}");
+logger.LogInformation($"ENVIRONMENT={ENVIRONMENT}");
 logger.LogInformation($"appsettingsJsonFile={appsettingsJsonFile}");
-logger.LogInformation($"StatementAnalyserDirectory={StatementAnalyserDirectory}");
 
 
 WebApplicationOptions webApplicationOptions = new()
