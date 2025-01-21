@@ -12,8 +12,6 @@ const SUPPORTED_BANKS: [&str; 2] = ["starling", "amex"];
 
 pub fn execute_program(statement_filenames: Vec<String>) -> Result<(), Box<dyn Error>> {
 
-    log::info!("statement-analyser started.");
-
     let transactions: Vec<Transaction> = match get_transactions(&statement_filenames) {
         Ok(transactions) => transactions,
         Err(error) => {
