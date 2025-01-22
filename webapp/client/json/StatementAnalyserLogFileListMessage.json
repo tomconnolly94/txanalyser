@@ -1,0 +1,20 @@
+{
+  "options": {
+    "syntax": "proto3"
+  },
+  "nested": {
+    "communication": {
+      "nested": {
+        "StatementAnalyserLogFileListMessage": {
+          "fields": {
+            "logFileList": {
+              "rule": "repeated",
+              "type": "string",
+              "id": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -23,6 +23,15 @@ public class RouteMapper
         {
             return new AnalysisRunner(GetLogger<AnalysisRunner>(), configuration).TriggerAnalysisRun(context);
         });
+        webApplication.MapGet(AddApiPrefix("statement-analysis-log-files"), delegate (HttpContext context)
+        {
+            return new StatementAnalyserLogRetriever(GetLogger<StatementAnalyserLogRetriever>(), configuration).ListLogFiles();
+        });
+        // webApplication.MapGet("{**pageRoute:nonfile}", delegate (HttpContext context)
+        // {
+        //     GetLogger<RouteMapper>().LogInformation("Catch all handler triggered.");
+        //     return Results.BadRequest();
+        // });
     }
 
     private static string AddApiPrefix(string apiSuffix)

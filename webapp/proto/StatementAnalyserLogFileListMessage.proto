@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+package communication;
+
+message StatementAnalyserLogFileListMessage {
+    repeated string logFileList=1;
+}

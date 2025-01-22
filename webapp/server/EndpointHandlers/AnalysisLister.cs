@@ -15,15 +15,13 @@ namespace server.EndpointHandlers
         {
             _logger = logger;
             _analysisOutputDirectory = configuration.GetValue<string>("ANALYSIS_OUTPUT_DIR") ?? "";
-            _logger.LogInformation("AnalysisLister ctor.");
-            _logger.LogInformation($"_analysisOutputDirectory: {_analysisOutputDirectory}");
         }
 
         public IResult GetAllAnalysisItemNames()
         {
             _logger.LogInformation("GetAllAnalysisItemNames called.");
 
-            string[] allfiles = Directory.GetFiles($"{_analysisOutputDirectory}", "*.*", SearchOption.AllDirectories);
+            string[] allfiles = Directory.GetFiles($"{_analysisOutputDirectory}", "*.*", SearchOption.TopDirectoryOnly);
             
             AnalysisNameList analysisNameList = new();
 

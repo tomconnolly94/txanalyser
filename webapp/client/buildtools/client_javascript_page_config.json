@@ -9,7 +9,8 @@
         "js/bus.js",
         "js/analysisListPanel.js",
         "js/pieChartPanel.js",
-        "js/uploadStatementsPanel.js"
+        "js/uploadStatementsPanel.js",
+        "js/logListPanel.js"
     ],
     "unused": [
         "node_modules/jquery/dist/jquery.js",

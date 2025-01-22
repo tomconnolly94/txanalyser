@@ -2,7 +2,6 @@
 using System.Text.Json;
 using Communication;
 using Google.Protobuf;
-using Grpc.Core;
 
 namespace server.EndpointHandlers
 {

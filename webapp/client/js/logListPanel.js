@@ -31,16 +31,38 @@ new Vue({
 	methods: {
 		reloadLogFileNameList(){
 			console.log("reloading... logFileNameList");
-			this.logFileNameList = [];
-			fetch(`/api/logFileNames?${encodedAnalysisRequest}`, {
-                method: 'GET'
-            }).then(function(response){
-				for(const logFileName of response.data)
+			let vueComponent = this;
+
+			let root = protobuf.Root.fromJSON(StatementAnalyserLogFileListMessage);
+			let StatementAnalyserLogFileListMessageType = root.lookupType("communication.StatementAnalyserLogFileListMessage");
+
+			fetch(`/api/statement-analysis-log-files`, {
+                method: 'GET',
+				headers: {
+					"Accept": "application/x-protobuf",
+				}
+            })
+			.then(response => response.arrayBuffer())  // Get the response as an array buffer
+			.then(function(responseData){
+
+				// Deserialize the Protobuf response
+				let responseAsUintArr = new Uint8Array(responseData);
+
+				let errMsg = StatementAnalyserLogFileListMessageType.verify(responseAsUintArr);
+				if (errMsg)
+					throw Error(errMsg);
+
+				let logFileList = StatementAnalyserLogFileListMessageType.decode(responseAsUintArr).logFileList;
+
+				console.log(`logFileList:`, logFileList);
+
+				for(const logFileName of logFileList)
 				{
-					this.logFileNameList.push(logFileName);
+					vueComponent.logFileNameList.push(logFileName);
 				}
 				console.log("successfully reloaded logFileNameList");
-            }).catch(function(error){
+            })
+			.catch(function(error){
 				console.log(`Failed to retrieve excludeList error: ${error}`);
             });
 		}
