@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 using server;
 
+/* ##### env/config gathering start ##### */
+
 string ENVIRONMENT = Environment.GetEnvironmentVariable("ENVIRONMENT") ?? "";
 string appsettingsJsonFile = ENVIRONMENT == "Production" ? "appsettings.Production.json" : "appsettings.json";
 
@@ -11,6 +13,11 @@ var configuration = new ConfigurationBuilder()
     .AddEnvironmentVariables()
     .Build();
 
+/* ##### env/config gathering end ##### */
+
+
+/* ##### Generic App builder config start ##### */
+
 WebApplicationOptions webApplicationOptions = new()
 {
     ContentRootPath = Directory.GetCurrentDirectory(),
@@ -18,10 +25,16 @@ WebApplicationOptions webApplicationOptions = new()
 };
 WebApplicationBuilder builder = WebApplication.CreateBuilder(webApplicationOptions);
 
-// Add services to the container.
+// Add services to the container 
+// TODO: test if we need these three
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+/* ##### Generic App builder config end ##### */
+
+
+/* ##### Logging config start ##### */
 
 var logDateTimeFormat = "yyyy-MM-dd HH:mm:ss ";
 
@@ -53,6 +66,7 @@ logger.LogInformation($"appsettingsJsonFile={appsettingsJsonFile}");
 string STATEMENT_ANALYSER_LOG_DIR = configuration.GetValue<string>("STATEMENT_ANALYSER_LOG_DIR") ?? "";
 logger.LogInformation($"STATEMENT_ANALYSER_LOG_DIR={STATEMENT_ANALYSER_LOG_DIR}");
 
+/* ##### Logging config start ##### */
 
 var app = builder.Build();
 
@@ -63,14 +77,19 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-// basic config for app
+/* ##### static file serving start ##### */
+
 app.UseDefaultFiles();
 app.UseStaticFiles(new StaticFileOptions());
-
 app.UseStaticFiles(new StaticFileOptionsFactory(logger).GetStaticFileOptions("/js", Path.Combine(webApplicationOptions.ContentRootPath, "../client/build/js")));
 app.UseStaticFiles(new StaticFileOptionsFactory(logger).GetStaticFileOptions("/css", Path.Combine(webApplicationOptions.ContentRootPath, "../client/build/css")));
 app.UseStaticFiles(new StaticFileOptionsFactory(logger).GetStaticFileOptions("/images", Path.Combine(webApplicationOptions.ContentRootPath, "../client/images")));
 app.UseStaticFiles(new StaticFileOptionsFactory(logger).GetStaticFileOptions("/logs", Path.Combine(webApplicationOptions.ContentRootPath, "../../statement-analyser/rust/logs")));
+
+/* ##### static file serving end ##### */
+
+
+/* ##### middleware start ##### */
 
 // Custom middleware to log http requests
 app.Use(async (context, next) =>
@@ -79,10 +98,14 @@ app.Use(async (context, next) =>
     // Continue processing the request
     await next();
 });
+/* ##### middleware start ##### */
 
+// TODO: test if we need these three 
 app.UseRouting();
 app.UseHttpsRedirection();
 app.UseAuthorization();
+
+// api registration
 new RouteMapper(ref app, configuration, logger); // map my routes
 
 // fallback function to log unrecognised requests
@@ -93,7 +116,11 @@ app.MapFallback(async context =>
     await context.Response.WriteAsync("This endpoint was not found.");
 });
 
+// run the app
 app.Run("http://*:8082");
+
+
+/* ##### Helper classes start */
 
 class StaticFileOptionsFactory(ILogger logger)
 {
@@ -111,3 +138,5 @@ class StaticFileOptionsFactory(ILogger logger)
         };
     }
 };
+
+/* ##### Helper classes end */
