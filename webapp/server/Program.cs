@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.StaticFiles;
 using Microsoft.Extensions.FileProviders;
 using server;
 
@@ -42,10 +41,13 @@ var logDateTimeFormat = "yyyy-MM-dd HH:mm:ss ";
 builder.Services.AddLogging(logging =>
     logging.AddSimpleConsole(options =>
     {
+        options.IncludeScopes = false;
         options.SingleLine = true;
         options.TimestampFormat = logDateTimeFormat;
     })
 );
+
+
 // create application logger
 var loggerFactory = LoggerFactory.Create(
     builder => builder
@@ -54,7 +56,7 @@ var loggerFactory = LoggerFactory.Create(
         .SetMinimumLevel(LogLevel.Debug) // set minimum level to log
         .AddSimpleConsole(options =>
         {
-            options.IncludeScopes = true;
+            options.IncludeScopes = false;
             options.SingleLine = true;
             options.TimestampFormat = logDateTimeFormat;
         }));
@@ -69,6 +71,8 @@ logger.LogInformation($"STATEMENT_ANALYSER_LOG_DIR={STATEMENT_ANALYSER_LOG_DIR}"
 /* ##### Logging config start ##### */
 
 var app = builder.Build();
+
+app.UseMiddleware<RequestLoggingMiddleware>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -91,14 +95,8 @@ app.UseStaticFiles(new StaticFileOptionsFactory(logger).GetStaticFileOptions("/l
 
 /* ##### middleware start ##### */
 
-// Custom middleware to log http requests
-app.Use(async (context, next) =>
-{
-    logger.LogInformation($"Request made to {context.Request.Path}");
-    // Continue processing the request
-    await next();
-});
 /* ##### middleware start ##### */
+
 
 // TODO: test if we need these three 
 app.UseRouting();
@@ -106,14 +104,14 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 
 // api registration
-new RouteMapper(ref app, configuration, logger); // map my routes
+new RouteMapper(ref app, configuration, logger);
 
 // fallback function to log unrecognised requests
 app.MapFallback(async context =>
 {
-    logger.LogInformation($"Fallback triggered!");
+    logger.LogError($"Request made to {context.Request.Path} which is not a path on this server. Responding with an error");
     context.Response.StatusCode = 404; // Not Found
-    await context.Response.WriteAsync("This endpoint was not found.");
+    await context.Response.WriteAsync("This endpoint was not found. <a href=\"/\">Home?</a>");
 });
 
 // run the app
@@ -131,12 +129,21 @@ class StaticFileOptionsFactory(ILogger logger)
         {
             FileProvider = new PhysicalFileProvider(absoluteDirectory),
             RequestPath = reqPath,
-            OnPrepareResponse = context => {
-                _logger.LogInformation($"Serving static file={context.File.PhysicalPath}");
-            },
             ServeUnknownFileTypes = true
         };
     }
 };
+
+class RequestLoggingMiddleware(RequestDelegate next, ILogger<RequestLoggingMiddleware> logger)
+{
+    private readonly RequestDelegate _next = next;
+    private readonly ILogger<RequestLoggingMiddleware> _logger = logger;
+
+    public async Task InvokeAsync(HttpContext context)
+    {
+        _logger.LogInformation($"Request received to {context.Request.Path}");
+        await _next(context);
+    }
+}
 
 /* ##### Helper classes end */
