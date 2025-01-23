@@ -8,10 +8,10 @@ namespace server.EndpointHandlers
     public class AnalysisDataGrabber
     {
 
-        private readonly ILogger<AnalysisDataGrabber> _logger;
+        private readonly ILogger _logger;
         private readonly string _analysisOutputDirectory;
 
-        public AnalysisDataGrabber(ILogger<AnalysisDataGrabber> logger, IConfigurationRoot configuration)
+        public AnalysisDataGrabber(ILogger logger, IConfigurationRoot configuration)
         {
             _logger = logger;
             _analysisOutputDirectory = configuration.GetValue<string>("ANALYSIS_OUTPUT_DIR") ?? "";

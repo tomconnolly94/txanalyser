@@ -8,10 +8,10 @@ namespace server.EndpointHandlers
     public class AnalysisLister
     {
 
-        private readonly ILogger<AnalysisLister> _logger;
+        private readonly ILogger _logger;
         private readonly string _analysisOutputDirectory;
 
-        public AnalysisLister(ILogger<AnalysisLister> logger, IConfigurationRoot configuration)
+        public AnalysisLister(ILogger logger, IConfigurationRoot configuration)
         {
             _logger = logger;
             _analysisOutputDirectory = configuration.GetValue<string>("ANALYSIS_OUTPUT_DIR") ?? "";

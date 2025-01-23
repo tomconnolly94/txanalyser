@@ -12,10 +12,10 @@ namespace server.EndpointHandlers
     public class AnalysisRunner
     {
 
-        private readonly ILogger<AnalysisRunner> _logger;
+        private readonly ILogger _logger;
         private readonly string statementAnalyserPath;
 
-        public AnalysisRunner(ILogger<AnalysisRunner> logger, IConfigurationRoot configuration)
+        public AnalysisRunner(ILogger logger, IConfigurationRoot configuration)
         {
             _logger = logger;
             statementAnalyserPath = configuration.GetValue<string>("StatementAnalyserDirectory") ?? "";

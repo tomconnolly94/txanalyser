@@ -9,10 +9,10 @@ namespace server.EndpointHandlers
     public class StatementAnalyserLogRetriever
     {
 
-        private readonly ILogger<StatementAnalyserLogRetriever> _logger;
+        private readonly ILogger _logger;
         private readonly string _statementAnalyserLogDirectory;
 
-        public StatementAnalyserLogRetriever(ILogger<StatementAnalyserLogRetriever> logger, IConfigurationRoot configuration)
+        public StatementAnalyserLogRetriever(ILogger logger, IConfigurationRoot configuration)
         {
             _logger = logger;
             _statementAnalyserLogDirectory = configuration.GetValue<string>("STATEMENT_ANALYSER_LOG_DIR") ?? "";
