@@ -88,7 +88,7 @@ app.UseStaticFiles(new StaticFileOptions());
 app.UseStaticFiles(new StaticFileOptionsFactory(logger).GetStaticFileOptions("/js", Path.Combine(webApplicationOptions.ContentRootPath, "../client/build/js")));
 app.UseStaticFiles(new StaticFileOptionsFactory(logger).GetStaticFileOptions("/css", Path.Combine(webApplicationOptions.ContentRootPath, "../client/build/css")));
 app.UseStaticFiles(new StaticFileOptionsFactory(logger).GetStaticFileOptions("/images", Path.Combine(webApplicationOptions.ContentRootPath, "../client/images")));
-app.UseStaticFiles(new StaticFileOptionsFactory(logger).GetStaticFileOptions("/logs", Path.Combine(webApplicationOptions.ContentRootPath, "../../statement-analyser/rust/logs")));
+app.UseStaticFiles(new StaticFileOptionsFactory(logger).GetStaticFileOptions("/logs", Path.Combine(webApplicationOptions.ContentRootPath, STATEMENT_ANALYSER_LOG_DIR)));
 
 /* ##### static file serving end ##### */
 
