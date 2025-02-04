@@ -2,9 +2,10 @@ use std::collections::HashMap;
 use std::error::Error;
 use crate::structs::transaction::Transaction;
 use crate::transaction_classification::transaction_classifier::classify_transactions;
+use crate::transaction_classification::transaction_totaler::total_transactions;
 use crate::parsing::config_parser::load_config;
 use crate::parsing::transaction_parser::get_transactions;
-use crate::file_writing::json_writer::write_hashmap_to_json_file;
+use crate::file_writing::json_writer::write_output_to_json_file;
 use crate::controllers::date_extraction_controller::extract_earliest_and_latest_dates_from_transactions;
 
 
@@ -37,7 +38,16 @@ pub fn execute_program(statement_filenames: Vec<String>) -> Result<(), Box<dyn E
         return Err(format!("Failed to parse csv").into());
     }
 
-    let classified_transactions: HashMap<String, f32> = match classify_transactions(&transactions, classification_config) {
+    // extract earliest and latest dates of transactions
+    let (earliest_date, latest_date) = match extract_earliest_and_latest_dates_from_transactions(&transactions) {
+        Ok(dates) => dates,
+        Err(error) => {
+            log::error!("Error during extract_earliest_and_latest_dates_from_transactions() error={error}", error=error);
+            (String::new(), String::new())
+        },
+    };
+
+    let classified_transactions: HashMap<String, Vec<Transaction>> = match classify_transactions(transactions, classification_config) {
         Ok(classified_transactions) => classified_transactions,
         Err(error) => {
             log::error!("Error during classify_transactions() error={error}", error=error);
@@ -45,12 +55,12 @@ pub fn execute_program(statement_filenames: Vec<String>) -> Result<(), Box<dyn E
         },
     };
 
-    // extract earliest and latest dates of transactions
-    let (earliest_date, latest_date) = match extract_earliest_and_latest_dates_from_transactions(&transactions) {
-        Ok(dates) => dates,
+
+    let transaction_category_totals: HashMap<String, f32> = match total_transactions(&classified_transactions) {
+        Ok(classified_transactions) => classified_transactions,
         Err(error) => {
-            log::error!("Error during extract_earliest_and_latest_dates_from_transactions() error={error}", error=error);
-            (String::new(), String::new())
+            log::error!("Error during classify_transactions() error={error}", error=error);
+            HashMap::new()
         },
     };
 
@@ -69,7 +79,7 @@ pub fn execute_program(statement_filenames: Vec<String>) -> Result<(), Box<dyn E
     filename = format!("{filename}_{earliest_date}_{latest_date}", filename=filename, earliest_date=earliest_date, latest_date=latest_date);
     
     // should this return anything? 
-    let _ = write_hashmap_to_json_file(&filename, classified_transactions);
+    let _ = write_output_to_json_file(&filename, classified_transactions, transaction_category_totals);
 
     Ok(())
 }

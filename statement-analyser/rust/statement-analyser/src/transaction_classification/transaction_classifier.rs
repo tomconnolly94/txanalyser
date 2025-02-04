@@ -34,9 +34,9 @@ fn classify_transaction(transaction: &Transaction, classification_config: &HashM
 }
 
 
-pub fn classify_transactions(transactions: &Vec<Transaction>, classification_config: HashMap<String, Vec<String>>) -> Result<HashMap<String, f32>, Box<dyn Error>> {
+pub fn classify_transactions(transactions: Vec<Transaction>, classification_config: HashMap<String, Vec<String>>) -> Result<HashMap<String, Vec<Transaction>>, Box<dyn Error>> {
 
-    let mut category_totals: HashMap<String, f32> = HashMap::new();
+    let mut classified_transactions: HashMap<String, Vec<Transaction>> = HashMap::new();
 
     for transaction in transactions{
 
@@ -48,12 +48,17 @@ pub fn classify_transactions(transactions: &Vec<Transaction>, classification_con
         match classify_transaction(&transaction, &classification_config) {
             Ok(category) => {
                 log::debug!("category={category} value={value}", category=category, value=transaction.value);
-                let category_total: &mut f32 = category_totals.entry(category.clone()).or_insert(0.0);
-                *category_total += &transaction.value;
 
-                if category == "Other" {
-                    log::info!("'Other' transaction='{transaction_description}' of value='{value}' on date='{date}' category_total={category_total}", transaction_description=transaction.description, value=transaction.value, date=transaction.date, category_total=category_total);
-                }
+                let mut category_list: Vec<Transaction> = match classified_transactions.remove(&category) {
+                    Some(transaction_list) => transaction_list,
+                    None => Vec::new(),
+                };
+                
+                // if category == "Other" {
+                    log::info!("category='{category}' transaction='{transaction_description}' of value='{value}' on date='{date}'", category=category, transaction_description=transaction.description, value=transaction.value, date=transaction.date);
+                // }
+                category_list.push(transaction);
+                classified_transactions.insert(category, category_list);
             },
             Err(error) => {
                 log::error!("{error} Failed to classify transaction={transaction} date={date}", error=error, transaction=transaction.description, date=transaction.date);
@@ -61,5 +66,5 @@ pub fn classify_transactions(transactions: &Vec<Transaction>, classification_con
         }
     }
     
-    Ok(category_totals)
+    Ok(classified_transactions)
 }

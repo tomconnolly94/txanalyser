@@ -47,7 +47,6 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     match execute_program(args[1..].to_vec()) {
         Ok(()) => {
-            
             log::info!("statement-analyser finished successfully.");
             std::process::exit(0);
         },
