@@ -45,10 +45,7 @@ new Vue({
 				console.log("analysisData");
 				console.log(analysisData);
 
-				let payload = {
-					labels: analysisData.Categories,
-					data: analysisData.Values,
-				};
+				let payload = analysisData.CategorisedTransactions;
 
 				console.log(payload);
 				Vue.prototype.$bus.$emit('buildPieChartWithData', payload);

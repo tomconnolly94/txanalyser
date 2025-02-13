@@ -1,8 +1,8 @@
 //////////////////////////////////////////////////////////////////////
 //
-// filename: analysisListPanel.js
+// filename: pieChartPanel.js
 // author: Tom Connolly
-// description: Contains analysisListPanel controller functionality for 
+// description: Contains pieChartPanel controller functionality for 
 //                       the index.html
 //
 //////////////////////////////////////////////////////////////////////
@@ -22,8 +22,7 @@ new Vue({
 	el: '#pie-chart-panel',
 	data() {
 		return {
-			labels: [],
-			data: [],
+			categorisedTransactions: [],
 			pieChartPanelVisible: false
 		}
 	},
@@ -60,21 +59,18 @@ new Vue({
 		},
 		rebuildPieChart: function()
 		{
-			if(this.labels.length != this.data.length)
-			{
-				console.log("rebuildPieChart() failed, labels.length != data.length");
-				return;
-			}
+			let labels = this.categorisedTransactions.map((transaction) => transaction.Category);
+			let data = this.categorisedTransactions.map((transaction) => transaction.TotalValue);
 
-			let colours = this.getColours(this.labels.length);
+			let colours = this.getColours(labels.length);
 
 			const config = {
 				type : 'pie',
 				data : {
-					labels : this.labels,
+					labels : labels,
 					datasets : [ {
 						backgroundColor : colours,
-						data : this.data
+						data : data
 					} ]
 				},
 				options : {
@@ -111,8 +107,7 @@ new Vue({
 		Vue.prototype.$bus.$on('buildPieChartWithData', (payload) => {
 
 			this.pieChartPanelVisible = true;
-			vueComponent.labels = payload.labels;
-			vueComponent.data = payload.data;
+			vueComponent.categorisedTransactions = payload;
 			vueComponent.rebuildPieChart();
 		});
 	}
