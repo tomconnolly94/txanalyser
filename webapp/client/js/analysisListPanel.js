@@ -88,7 +88,7 @@ new Vue({
 		this.reloadAnalysisList();
 	},
 	mounted(){
-		Vue.prototype.$bus.$on('reloadAnalysisList', (payload) => {
+		Vue.prototype.$bus.$on(reloadAnalysisListEvent, (payload) => {
 			this.reloadAnalysisList();
 		});
 	}

@@ -67,7 +67,7 @@ new Vue({
 					console.log(response);
 					vueComponent.clearUploadStatementList();
 
-					Vue.prototype.$bus.$emit('reloadAnalysisList');
+					Vue.prototype.$bus.$emit(reloadAnalysisListEvent);
 				}).catch(function(error){
 					console.log(error);
 				});
