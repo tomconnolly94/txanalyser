@@ -104,7 +104,7 @@ new Vue({
 	},
 	mounted() {
 		let vueComponent = this;
-		Vue.prototype.$bus.$on('buildPieChartWithData', (payload) => {
+		Vue.prototype.$bus.$on(loadNewAnalysisEvent, (payload) => {
 
 			this.pieChartPanelVisible = true;
 			vueComponent.categorisedTransactions = payload;

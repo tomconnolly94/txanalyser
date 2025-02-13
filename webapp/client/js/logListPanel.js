@@ -1,8 +1,3 @@
-
-// requires an endpoint at /logFileNames to list each log file
-
-// requires the server to make log files available at /logs/<logFilename> 
-
 //////////////////////////////////////////////////////////////////////
 //
 // filename: logListPanel.js

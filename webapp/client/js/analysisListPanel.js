@@ -48,7 +48,7 @@ new Vue({
 				let payload = analysisData.CategorisedTransactions;
 
 				console.log(payload);
-				Vue.prototype.$bus.$emit('buildPieChartWithData', payload);
+				Vue.prototype.$bus.$emit(loadNewAnalysisEvent, payload);
 			})
 			.catch(error => {
 				console.error('Error sending Protobuf data:', error);

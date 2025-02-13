@@ -14,6 +14,7 @@
         <div class="row" id="title-container">
             <h1> TxAnalyser Control Panel</h1>
         </div>
+
         <div class="row">
             <div class="col-lg-5">
                 <div class="row panel" style="border-style: solid;">
@@ -29,6 +30,7 @@
                         </ul>
                     </div>
                 </div>
+
                 <div class="row panel" style="border-style: solid;">
                     <div id="uploadStatementsPanel" class="panel">
                         <h3>Upload new statements</h3>
@@ -49,12 +51,14 @@
                     </div>
                 </div>
             </div>
+
             <div class="col-lg-7">
                 <div id="pie-chart-panel" class="row panel" v-show="pieChartPanelVisible">
                     <canvas id="pie-chart-canvas"></canvas>
                 </div>
             </div>
         </div>
+
         <div class="row">
             <div id="logListPanel" class="container panel panel-default custom-panel">
                 <h2>Log list:</h2>
@@ -62,6 +66,19 @@
                     <ul class="dataPanel">
                         <li v-for="logFileName in logFileNameList">
                             <a v-bind:href="'/logs/'+ logFileName">{{logFileName}}</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <div id="transactionListPanel" class="container panel panel-default custom-panel">
+                <h2>Transaction list:</h2>
+                <div id="transactionListContainer">
+                    <ul class="dataPanel">
+                        <li v-for="transaction in transactionList">
+                            {{transaction.Description}} - £{{transaction.Value}}
                         </li>
                     </ul>
                 </div>

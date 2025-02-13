@@ -7,10 +7,12 @@
         "node_modules/chart.js/dist/chart.umd.js",
         "node_modules/vue/dist/vue.min.js",
         "js/bus.js",
+        "js/vueBusEvents.js",
         "js/analysisListPanel.js",
         "js/pieChartPanel.js",
         "js/uploadStatementsPanel.js",
-        "js/logListPanel.js"
+        "js/logListPanel.js",
+        "js/transactionListPanel.js"
     ],
     "unused": [
         "node_modules/jquery/dist/jquery.js",
