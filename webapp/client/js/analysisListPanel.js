@@ -42,6 +42,9 @@ new Vue({
 
 				let analysisData = AnalysisDataType.decode(responseAsUintArr);
 
+				console.log("analysisData");
+				console.log(analysisData);
+
 				let payload = {
 					labels: analysisData.Categories,
 					data: analysisData.Values,

@@ -2,6 +2,8 @@
 using System.Text.Json;
 using Communication;
 using Google.Protobuf;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
 
 namespace server.EndpointHandlers
 {
@@ -17,12 +19,14 @@ namespace server.EndpointHandlers
             _analysisOutputDirectory = configuration.GetValue<string>("ANALYSIS_OUTPUT_DIR") ?? "";
         }
 
-        private Dictionary<string,float>? ReadJsonFromFileAsync(string filePath)
+        private JObject? ReadJsonFromFileAsync(string filePath)
         {
             string json = File.ReadAllTextAsync(filePath).Result;
             try
             {
-                return JsonSerializer.Deserialize<Dictionary<string, float>>(json);
+                // return JsonSerializer.Deserialize<Dictionary<string, float>>(json);
+                object dec = JsonConvert.DeserializeObject(json);
+                return JObject.Parse(dec.ToString());
             }
             catch(Exception ex)
             {
@@ -35,7 +39,7 @@ namespace server.EndpointHandlers
         {
             _logger.LogInformation("GetAnalysisData called.");
             string filepath = $"{_analysisOutputDirectory}/{filename}";
-            Dictionary<string,float>? rawData = ReadJsonFromFileAsync(filepath);
+            JObject? rawData = ReadJsonFromFileAsync(filepath);
 
             if(rawData == null)
             {
@@ -44,15 +48,29 @@ namespace server.EndpointHandlers
 
             AnalysisData analysisData = new();
 
-            foreach (string key in rawData.Keys)
-            {
-                analysisData.Categories.Add(key);
-            }
+            IList<string> rawDataKeys = rawData.Properties().Select(p => p.Name).ToList();
 
-            foreach (float value in rawData.Values)
+            foreach (var key in rawDataKeys)
             {
-                analysisData.Values.Add(value);
+                if( key == "totals") continue;
+                JArray transactionList = (JArray)rawData[key];
+                AnalysisDataTransactionList analysisDataTransactionList = new();
+
+                analysisDataTransactionList.Category = (string)key;
+                JObject totalsObj = (JObject)rawData["totals"];
+                analysisDataTransactionList.TotalValue = float.Parse(totalsObj[key].ToString());
+
+                foreach (var transaction in transactionList)
+                {
+                    AnalysisDataTransaction analysisDataTransaction = new();
+                    analysisDataTransaction.Date = (string)transaction["date"];
+                    analysisDataTransaction.Description = (string)transaction["description"];
+                    analysisDataTransaction.Value = (double)transaction["value"];
+                    analysisDataTransactionList.Transactions.Add(analysisDataTransaction);
+                }
+                analysisData.CategorisedTransactions.Add(analysisDataTransactionList);
             }
+            
 
             return Results.File(analysisData.ToByteArray(), "application/x-protobuf");
         }

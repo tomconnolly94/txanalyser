@@ -2,43 +2,18 @@ syntax = "proto3";
 
 package communication;
 
-message Transaction {
-    string date = 1;
-    string description = 2;
-    double value = 3;
+message AnalysisDataTransactionList {
+    string Category = 1;
+    float TotalValue = 2;
+    repeated AnalysisDataTransaction Transactions = 3;
 }
 
-message Totals {
-    double Bills = 1;
-    double Coffee = 2;
-    double FoodDeliveryFastFood = 3;
-    double Lidl = 4;
-    double MyOtherAccounts = 5;
-    double OnlineTransactions = 6;
-    double Other = 7;
-    double OtherSupermarkets = 8;
-    double Pubs = 9;
-    double SavingsInvestments = 10;
-    double Subscriptions = 11;
-    double Tesco = 12;
-    double Transport = 13;
-    double Tickets = 14;
-    double ShoppingDelivery = 15;
+message AnalysisDataTransaction {
+    string Date = 1;
+    string Description = 2;
+    double Value = 3;
 }
 
 message AnalysisData {
-    repeated Transaction Bills = 1;
-    repeated Transaction Coffee = 2;
-    repeated Transaction Food delivery/fast food = 3;
-    repeated Transaction Lidl = 4;
-    repeated Transaction My other accounts = 5;
-    repeated Transaction Online transactions = 6;
-    repeated Transaction Other = 7;
-    repeated Transaction Other Supermarkets = 8;
-    repeated Transaction Pubs = 9;
-    repeated Transaction Savings/Investments = 10;
-    repeated Transaction Subscriptions = 11;
-    repeated Transaction Tesco = 12;
-    repeated Transaction Transport = 13;
-    Totals totals = 14;
+    repeated AnalysisDataTransactionList CategorisedTransactions = 2;
 }

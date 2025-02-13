@@ -5,16 +5,44 @@
   "nested": {
     "communication": {
       "nested": {
-        "AnalysisData": {
+        "AnalysisDataTransactionList": {
           "fields": {
-            "Categories": {
-              "rule": "repeated",
+            "Category": {
               "type": "string",
               "id": 1
             },
-            "Values": {
-              "rule": "repeated",
+            "TotalValue": {
               "type": "float",
+              "id": 2
+            },
+            "Transactions": {
+              "rule": "repeated",
+              "type": "AnalysisDataTransaction",
+              "id": 3
+            }
+          }
+        },
+        "AnalysisDataTransaction": {
+          "fields": {
+            "Date": {
+              "type": "string",
+              "id": 1
+            },
+            "Description": {
+              "type": "string",
+              "id": 2
+            },
+            "Value": {
+              "type": "double",
+              "id": 3
+            }
+          }
+        },
+        "AnalysisData": {
+          "fields": {
+            "CategorisedTransactions": {
+              "rule": "repeated",
+              "type": "AnalysisDataTransactionList",
               "id": 2
             }
           }
