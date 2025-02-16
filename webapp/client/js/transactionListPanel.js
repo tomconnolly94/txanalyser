@@ -12,24 +12,34 @@ new Vue({
 	el: '#transactionListPanel',
 	data() {
 		return {
-			transactionList: []
+			allTransactionList: [],
+			allCategories: [],
+			selectedCategoryTransactionList: [],
+			selectedTransactionCategory: "Other"
 		}
 	},
 	mounted() {
 		let vueComponent = this;
 		Vue.prototype.$bus.$on(loadNewAnalysisEvent, (payload) => {
-			payload.every(element => {
-				if(element.Category == "Other")
+			console.log(`On 'loadNewAnalysisEvent' triggered payload=${payload}`);
+			vueComponent.allTransactionList = payload;
+			vueComponent.selectNewTransactionCategory();
+			vueComponent.allCategories = this.allTransactionList.map(element => element.Category);
+		});
+	},
+	methods: {
+		selectNewTransactionCategory: function (){
+
+			// console.log(element.Category);
+			this.allTransactionList.every(element => {
+				console.log(element.Category);
+				if(element.Category == this.selectedTransactionCategory)
 				{
-					vueComponent.transactionList = element.Transactions;
+					this.selectedCategoryTransactionList = element.Transactions;
 					return false;
 				}
 				return true;
 			});
-
-			console.log("payload", payload);
-			console.log("vueComponent.transactionList", vueComponent.transactionList);
-		});
-	},
-	methods: {}
+		}
+	}
 });

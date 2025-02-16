@@ -75,10 +75,16 @@
         <div class="row">
             <div id="transactionListPanel" class="container panel panel-default custom-panel">
                 <h2>Transaction list:</h2>
+
+                <div id="categorySelectorContainer">
+                    <select v-model="selectedTransactionCategory" @change="selectNewTransactionCategory">
+                        <option v-for="category in allCategories" :value="category">{{category}}</option>
+                    </select>
+                </div>
                 <div id="transactionListContainer">
                     <ul class="dataPanel">
-                        <li v-for="transaction in transactionList">
-                            {{transaction.Description}} - £{{transaction.Value}}
+                        <li v-for="transaction in selectedCategoryTransactionList">                            
+                            <input type="checkbox" value="{{transaction.Description}}"> {{transaction.Description}} - £{{transaction.Value}}
                         </li>
                     </ul>
                 </div>
