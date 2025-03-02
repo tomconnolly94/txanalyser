@@ -15,6 +15,10 @@ public class RouteMapper
         {
             return new AnalysisDataGrabber(logger, configuration).GetAnalysisData(filename);
         });
+        webApplication.MapPut(AddApiPrefix("analysis-data/{filename}"), delegate (HttpContext context, string filename)
+        {
+            return new AnalysisDataUpdater(logger, configuration).UpdateAnalysisDataAsync(context, filename);
+        });
         webApplication.MapPost(AddApiPrefix("upload-file"), delegate (HttpContext context)
         {
             return new StatementUploadHandler(logger, configuration).HandleFileUpload(context);

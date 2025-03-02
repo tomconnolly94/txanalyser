@@ -30,8 +30,8 @@ new Vue({
 					data.append('file', file)
 					
 					fetch('/api/upload-file', {
-					  method: 'POST',
-					  body: data
+						method: 'POST',
+						body: data
 					})
 
 					this.uploadedStatementList.push(file.name);

@@ -45,7 +45,10 @@ new Vue({
 				console.log("analysisData");
 				console.log(analysisData);
 
-				let payload = analysisData.CategorisedTransactions;
+				let payload = {
+					"CategorisedTransactions": analysisData.CategorisedTransactions,
+					"analysisDataFileName": analysisId
+				}
 
 				console.log(payload);
 				Vue.prototype.$bus.$emit(loadNewAnalysisEvent, payload);

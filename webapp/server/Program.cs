@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.FileProviders;
 using server;
 
@@ -46,6 +47,10 @@ builder.Services.AddLogging(logging =>
         options.TimestampFormat = logDateTimeFormat;
     })
 );
+builder.Services.Configure<KestrelServerOptions>(options =>
+    {
+        options.AllowSynchronousIO = true;
+    });
 
 
 // create application logger

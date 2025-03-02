@@ -1,4 +1,7 @@
 
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+
 namespace server.EndpointHandlers{
     
     public static class Helpers {
@@ -15,6 +18,19 @@ namespace server.EndpointHandlers{
             }
             bytes = totalStream.ToArray();
             return bytes;
+        }
+
+        public static JObject ReadJsonFromFileAsync(string filePath)
+        {
+            string json = File.ReadAllTextAsync(filePath).Result;
+            var settings = new JsonSerializerSettings
+            {
+                NullValueHandling = NullValueHandling.Ignore,
+                MissingMemberHandling = MissingMemberHandling.Ignore
+            };
+
+            string jsonAsString = JsonConvert.DeserializeObject(json, settings)?.ToString() ?? "{}";
+            return JObject.Parse(jsonAsString);
         }
     }
 }

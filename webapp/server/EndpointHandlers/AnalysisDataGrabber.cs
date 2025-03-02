@@ -20,27 +20,6 @@ namespace server.EndpointHandlers
             _analysisOutputDirectory = configuration.GetValue<string>("ANALYSIS_OUTPUT_DIR") ?? "";
         }
 
-        private JObject? ReadJsonFromFileAsync(string filePath)
-        {
-            string json = File.ReadAllTextAsync(filePath).Result;
-            try
-            {
-                var settings = new JsonSerializerSettings
-                    {
-                        NullValueHandling = NullValueHandling.Ignore,
-                        MissingMemberHandling = MissingMemberHandling.Ignore
-                    };
-
-                string jsonAsString = JsonConvert.DeserializeObject(json, settings)?.ToString() ?? "{}";
-                return JObject.Parse(jsonAsString);
-            }
-            catch(Exception ex)
-            {
-                _logger.LogError($"error={ex}");
-                return null;
-            }
-        }
-
         private static JToken ExtractJToken(JObject rawData, string key)
         {
             return rawData[key] ?? new JObject();
@@ -61,7 +40,7 @@ namespace server.EndpointHandlers
         {
             _logger.LogInformation("GetAnalysisData called.");
             string filepath = $"{_analysisOutputDirectory}/{filename}";
-            JObject? rawData = ReadJsonFromFileAsync(filepath);
+            JObject? rawData = Helpers.ReadJsonFromFileAsync(filepath);
 
             if(rawData == null)
             {
@@ -77,12 +56,14 @@ namespace server.EndpointHandlers
                 if( key == "totals") continue;
                 
                 JArray transactionList = (JArray)ExtractJToken(rawData, key);
-                if(transactionList.Count == 0) return Results.InternalServerError();
+                if(transactionList.Count == 0) 
+                    return Results.InternalServerError();
                 AnalysisDataTransactionList analysisDataTransactionList = new();
 
                 analysisDataTransactionList.Category = (string)key;
                 JObject totalsObj = (JObject)ExtractJToken(rawData, "totals");
-                if(!totalsObj.ContainsKey(key)) return Results.InternalServerError();
+                if(!totalsObj.ContainsKey(key)) 
+                    return Results.InternalServerError();
 
                 analysisDataTransactionList.TotalValue = float.Parse(ExtractJToken(totalsObj, key).ToString());
 

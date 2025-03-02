@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package communication;
+
+message AnalysisDataUpdateRequest {
+    string FromCategory = 1;
+    string ToCategory = 2;
+    repeated string TransactionDescriptions = 3;
+}

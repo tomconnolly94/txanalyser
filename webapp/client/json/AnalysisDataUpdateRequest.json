@@ -1,0 +1,28 @@
+{
+  "options": {
+    "syntax": "proto3"
+  },
+  "nested": {
+    "communication": {
+      "nested": {
+        "AnalysisDataUpdateRequest": {
+          "fields": {
+            "FromCategory": {
+              "type": "string",
+              "id": 1
+            },
+            "ToCategory": {
+              "type": "string",
+              "id": 2
+            },
+            "TransactionDescriptions": {
+              "rule": "repeated",
+              "type": "string",
+              "id": 3
+            }
+          }
+        }
+      }
+    }
+  }
+}

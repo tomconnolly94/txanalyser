@@ -107,7 +107,9 @@ new Vue({
 		Vue.prototype.$bus.$on(loadNewAnalysisEvent, (payload) => {
 
 			this.pieChartPanelVisible = true;
-			vueComponent.categorisedTransactions = payload;
+			console.log(`On 'loadNewAnalysisEvent' received in pieChartPanel payload=`, payload);
+			//vueComponent.analysisDataFileName = payload.analysisDataFileName;
+			vueComponent.categorisedTransactions = payload.CategorisedTransactions;
 			vueComponent.rebuildPieChart();
 		});
 	}
