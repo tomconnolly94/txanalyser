@@ -15,7 +15,9 @@ new Vue({
 			allTransactionList: [],
 			allCategories: [],
 			selectedCategoryTransactionList: [],
+			selectedTransactionList: [],
 			selectedTransactionCategory: "Other",
+			destinationTransactionCategory: "Other",
 			analysisDataFileName: ""
 		}
 	},
@@ -50,10 +52,12 @@ new Vue({
 
 			var AnalysisDataUpdateRequestType = root.lookupType("communication.AnalysisDataUpdateRequest");
 	
+			console.log(this.selectedTransactionList)
+
 			var payload = {
-				FromCategory: "Pubs",
-				ToCategory: "Other",
-				TransactionDescriptions: ["MCDONALDS - 1463        NOTTINGHAM"]
+				FromCategory: this.selectedTransactionCategory,
+				ToCategory: this.destinationTransactionCategory,
+				TransactionDescriptions: this.selectedTransactionList
 			};
 	
 			// Verify the payload if necessary (i.e. when possibly incomplete or invalid)

@@ -65,7 +65,7 @@ namespace server.EndpointHandlers
                 if(!totalsObj.ContainsKey(key)) 
                     return Results.InternalServerError();
 
-                analysisDataTransactionList.TotalValue = float.Parse(ExtractJToken(totalsObj, key).ToString());
+                // analysisDataTransactionList.TotalValue = float.Parse(ExtractJToken(totalsObj, key).ToString());
 
                 foreach (var transaction in transactionList)
                 {
@@ -76,6 +76,7 @@ namespace server.EndpointHandlers
                         Value = ExtractDoubleFromJToken(transaction, "value")
                     };
                     analysisDataTransactionList.Transactions.Add(analysisDataTransaction);
+                    analysisDataTransactionList.TotalValue += float.Parse(analysisDataTransaction.Value.ToString());
                 }
                 analysisData.CategorisedTransactions.Add(analysisDataTransactionList);
             }

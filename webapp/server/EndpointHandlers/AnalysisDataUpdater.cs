@@ -67,9 +67,10 @@ namespace server.EndpointHandlers
                 {
                     objsForMoving.Add(item);
                     _logger.LogInformation($"selected_item={item}");
+                    break;
                 }
             }
-            _logger.LogInformation($"objsForMoving={objsForMoving}");
+            _logger.LogInformation($"Length objsForMoving={objsForMoving.Count}");
 
             // add objForMoving to new category
             foreach ( var item in objsForMoving)
