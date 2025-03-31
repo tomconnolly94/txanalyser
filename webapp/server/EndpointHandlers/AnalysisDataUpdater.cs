@@ -67,7 +67,6 @@ namespace server.EndpointHandlers
                 {
                     objsForMoving.Add(item);
                     _logger.LogInformation($"selected_item={item}");
-                    break;
                 }
             }
             _logger.LogInformation($"Length objsForMoving={objsForMoving.Count}");
