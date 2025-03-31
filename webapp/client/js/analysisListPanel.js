@@ -12,17 +12,18 @@ new Vue({
 	el: '#analysisListPanel',
 	data() {
 		return {
-			analysisListItems: []
+			analysisListItems: [],
+			currentAnalysisId: ""
 		}
 	},
 	methods: {
-		loadNewAnalysisToPieChart: function (analysisId){
-			
+		loadCurrentAnalysis: function (){
+
 			let root = protobuf.Root.fromJSON(AnalysisData);
 			let AnalysisDataType = root.lookupType("communication.AnalysisData");
 
 			// Send the Protobuf data in a POST request
-			fetch(`/api/analysis-data/${analysisId}`, {
+			fetch(`/api/analysis-data/${this.analysisId}`, {
 				method: 'Get',
 				headers: {
 					// 'Content-Type': 'application/x-protobuf',  // Indicate Protobuf content
@@ -47,7 +48,7 @@ new Vue({
 
 				let payload = {
 					"CategorisedTransactions": analysisData.CategorisedTransactions,
-					"analysisDataFileName": analysisId
+					"analysisDataFileName": this.analysisId
 				}
 
 				console.log(payload);
@@ -56,6 +57,12 @@ new Vue({
 			.catch(error => {
 				console.error('Error sending Protobuf data:', error);
 			});
+
+
+		},
+		loadNewAnalysisToPieChart: function (analysisId){
+			this.analysisId = analysisId
+			this.loadCurrentAnalysis();
 
 		},
 		reloadAnalysisList: function (){
@@ -91,8 +98,12 @@ new Vue({
 		this.reloadAnalysisList();
 	},
 	mounted(){
+		let vueComponent = this;
 		Vue.prototype.$bus.$on(reloadAnalysisListEvent, (payload) => {
-			this.reloadAnalysisList();
+			vueComponent.reloadAnalysisList();
+		});
+		Vue.prototype.$bus.$on(reloadAnalysisEvent, () => {
+			vueComponent.loadCurrentAnalysis();
 		});
 	}
 });

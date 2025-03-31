@@ -83,23 +83,16 @@ new Vue({
 				},
 				body: buffer  // Send the binary Protobuf data
 			})
-			// .then(response => response.arrayBuffer())  // Get the response as an array buffer
 			.then(responseData => {
-
-				// Deserialize the Protobuf response if needed
 				console.log('responseData:', responseData);
-				// let uintArr = new Uint8Array(responseData);
-				// console.log('new Uint8Array(responseData):', uintArr);
-
-				// var errMsg = AnalysisNameList.verify(uintArr);
-				// if (errMsg)
-				// 	throw Error(errMsg);
-
-				// const responseUser = AnalysisNameList.decode(uintArr);
-				// console.log('responseAnalysisNameList:', responseUser);
+				console.log('Triggered event: ', reloadAnalysisEvent);
+				Vue.prototype.$bus.$emit(reloadAnalysisEvent);
 			})
 			.catch(error => {
 				console.error('Error sending Protobuf data:', error);
+			})
+			.finally(() => {
+				this.selectedTransactionList = [];
 			});
 		}
 	}
