@@ -74,51 +74,65 @@
         
         <div class="row">
             <div id="transactionListPanel" class="container panel panel-default custom-panel">
-                <h2>Transaction list:</h2>
+                <div v-show="analysisDataFileName != ''">
+                    <h2>Transaction list:</h2>
 
-                <label for="categorySelectorContainer">Source Category</label><br>
-                <div id="categorySelectorContainer">
-                    <select v-model="selectedTransactionCategory" @change="selectNewTransactionCategory">
-                        <option v-for="category in allCategories" :value="category">{{category}}</option>
-                    </select>
-                </div>
-                <div id="transactionListContainer">
-                    <!-- <ul class="dataPanel">
-                        <li v-for="transaction in selectedCategoryTransactionList">                            
-                            <input :id="transaction.Description" :value="transaction.Description" v-model="selectedTransactionList" type="checkbox" value="{{transaction.Description}}"> {{transaction.Description}} - £{{transaction.Value}}
-                        </li>
-                    </ul> -->
+                    <label for="categorySelectorContainer">Source Category</label><br>
+                    <div id="categorySelectorContainer">
+                        <select v-model="selectedTransactionCategory" @change="selectNewTransactionCategory">
+                            <option v-for="category in allCategories" :value="category">{{category}}</option>
+                        </select>
+                    </div>
+                    <div id="transactionListContainer">
+                        <!-- <ul class="dataPanel">
+                            <li v-for="transaction in selectedCategoryTransactionList">                            
+                                <input :id="transaction.Description" :value="transaction.Description" v-model="selectedTransactionList" type="checkbox" value="{{transaction.Description}}"> {{transaction.Description}} - £{{transaction.Value}}
+                            </li>
+                        </ul> -->
 
-                    <table>
-                        <tr>
-                          <th>Select</th>
-                          <th>Description</th>
-                          <th>Value</th>
-                        </tr>
-                        <tr v-for="transaction in selectedCategoryTransactionList">
-                            <td>
-                                <input :id="transaction.Description" :value="transaction.Description" v-model="selectedTransactionList" type="checkbox" value="{{transaction.Description}}"> 
-                            </td>
-                            <td>
-                                {{transaction.Description}}
-                            </td>
-                            <td>
-                                £{{transaction.Value}}
-                            </td>
-                        </tr>
-                    </table>
+                        <table>
+                            <tr>
+                            <th>Select</th>
+                            <th>Description</th>
+                            <th>Date</th>
+                            <th>Value</th>
+                            </tr>
+                            <tr v-for="transaction in selectedCategoryTransactionList">
+                                <td>
+                                    <input :id="transaction.Description" :value="transaction.Description" v-model="selectedTransactionList" type="checkbox" value="{{transaction.Description}}"> 
+                                </td>
+                                <td>
+                                    {{transaction.Description}}
+                                </td>
+                                <td>
+                                    {{transaction.Date}}
+                                </td>
+                                <td>
+                                    £{{transaction.Value}}
+                                </td>
+                            </tr>
+                            <tr>
+                                <td></td>
+                                <td><b>Total:</b></td>
+                                <td></td> 
+                                <td>
+                                    <b>£{{selectedCategoryTransactionsTotal}}</b>
+                                </td>
+                            </tr>
+                        </table>
 
-                </div>
+                    </div>
 
-                <label for="categorySelectorContainer">Destination Category</label><br>
-                <div id="categorySelectorContainer">
-                    <select v-model="destinationTransactionCategory">
-                        <option v-for="category in allCategories" :value="category">{{category}}</option>
-                    </select>
-                </div>
+                    <label for="categorySelectorContainer">Destination Category</label><br>
+                    <div id="categorySelectorContainer">
+                        <select v-model="destinationTransactionCategory">
+                            <option v-for="category in allCategories" :value="category">{{category}}</option>
+                        </select>
+                    </div>
 
-                <div class="button-container col-sm-6">
-                    <button type="button" class="btn btn-light" @click="sendUpdateAnalysisRequest">Move transaction<p style="display:inline" v-show="selectedTransactionList.length > 1">s</p></button>
+                    <div class="button-container col-sm-6">
+                        <button type="button" class="btn btn-light" @click="sendUpdateAnalysisRequest">Move transaction<p style="display:inline" v-show="selectedTransactionList.length > 1">s</p></button>
+                    </div>
                 </div>
             </div>
         </div>

@@ -18,7 +18,8 @@ new Vue({
 			selectedTransactionList: [],
 			selectedTransactionCategory: "Other",
 			destinationTransactionCategory: "Other",
-			analysisDataFileName: ""
+			analysisDataFileName: "",
+			selectedCategoryTransactionsTotal: 0
 		}
 	},
 	mounted() {
@@ -33,13 +34,18 @@ new Vue({
 	},
 	methods: {
 		selectNewTransactionCategory: function (){
-
+			this.selectedCategoryTransactionsTotal = 0;
 			// console.log(element.Category);
 			this.allTransactionList.every(element => {
 				console.log(element.Category);
 				if(element.Category == this.selectedTransactionCategory)
 				{
 					this.selectedCategoryTransactionList = element.Transactions;
+					// total transaction values into this.selectedCategoryTransactionsTotal
+					this.selectedCategoryTransactionList.every(element => {
+						this.selectedCategoryTransactionsTotal += element.Value;
+						return true;
+					});
 					return false;
 				}
 				return true;
