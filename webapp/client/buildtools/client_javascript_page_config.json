@@ -12,7 +12,8 @@
         "js/pieChartPanel.js",
         "js/uploadStatementsPanel.js",
         "js/logListPanel.js",
-        "js/transactionListPanel.js"
+        "js/transactionListPanel.js",
+        "js/lineChartPanel.js"
     ],
     "unused": [
         "node_modules/jquery/dist/jquery.js",

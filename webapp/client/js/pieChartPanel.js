@@ -8,13 +8,13 @@
 //////////////////////////////////////////////////////////////////////
 
 // const vars
-var charts = [];
+var pieCharts = [];
 
-//vanilla javascript to destroy charts on page close/reload
+//vanilla javascript to destroy pieCharts on page close/reload
 window.addEventListener("beforeunload", function(e){
-	for(let chartIndex = 0; chartIndex < charts.length; chartIndex++)
-		charts[chartIndex].destroy();
-	charts = [];
+	for(let chartIndex = 0; chartIndex < pieCharts.length; chartIndex++)
+		pieCharts[chartIndex].destroy();
+	pieCharts = [];
 });
 
 
@@ -95,11 +95,11 @@ new Vue({
 			const pieChartPanel = document.getElementById('pie-chart-canvas');
 	
 
-			for(let chartIndex = 0; chartIndex < charts.length; chartIndex++)
-				charts[chartIndex].destroy();
+			for(let chartIndex = 0; chartIndex < pieCharts.length; chartIndex++)
+				pieCharts[chartIndex].destroy();
 
-			charts = [];
-			charts.push(new Chart(pieChartPanel, config));
+			pieCharts = [];
+			pieCharts.push(new Chart(pieChartPanel, config));
 		},
 	},
 	mounted() {

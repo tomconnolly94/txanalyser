@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" style="height:100%">
 <meta charset="UTF-8">
 <title>TxAnalyser</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -15,49 +15,73 @@
             <h1> TxAnalyser Control Panel</h1>
         </div>
 
-        <div class="row">
-            <div class="col-lg-5">
-                <div class="row panel" style="border-style: solid;">
-                    <div id="analysisListPanel" class="panel">
-                        <h3>Analyses</h3>
-                        <ul>
-                            <li v-for="analysisListItem in analysisListItems" class="analyses-list-item">
-                                <button type="button" class="btn btn-light"
-                                    @click="loadNewAnalysisToPieChart(analysisListItem)">
-                                    {{ analysisListItem }}
-                                </button>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+        <div>
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="nav-tab-1" data-bs-toggle="tab" data-bs-target="#tab-1-content" type="button" role="tab" aria-controls="tab-1-content" aria-selected="true">Monthly Breakdown</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="nav-tab-2" data-bs-toggle="tab" data-bs-target="#tab-2-content" type="button" role="tab" aria-controls="tab-2-content" aria-selected="false">Long term</button>
+                </li>
+            </ul>
+                <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active" id="tab-1-content" role="tabpanel" aria-labelledby="nav-tab-1">
 
-                <div class="row panel" style="border-style: solid;">
-                    <div id="uploadStatementsPanel" class="panel">
-                        <h3>Upload new statements</h3>
-                        <div id="uploaded-statement-list-container">
-                            <ul>
-                                <li v-for="uploadedStatement in uploadedStatementList">{{ uploadedStatement }}</li>
-                            </ul>
-                        </div>
-                        <div class="button-container row">
-                            <div class="button-container col-sm-5">
-                                <input id="fileInput" type="file" @change="uploadNewStatement($event)" />
+                    <div class="row">
+                        <div class="col-lg-5">
+                            <div class="row panel" style="border-style: solid;">
+                                <div id="analysisListPanel" class="panel">
+                                    <h3>Analyses</h3>
+                                    <ul>
+                                        <li v-for="analysisListItem in analysisListItems" class="analyses-list-item">
+                                            <button type="button" class="btn btn-light"
+                                                @click="loadNewAnalysisToPieChart(analysisListItem)">
+                                                {{ analysisListItem }}
+                                            </button>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
 
-                            <div class="button-container col-sm-6">
-                                <button type="button" class="btn btn-light" @click="triggerAnalysis" :disabled="uploadedStatementList.length < 1">Analyse</button>
+                            <div class="row panel" style="border-style: solid;">
+                                <div id="uploadStatementsPanel" class="panel">
+                                    <h3>Upload new statements</h3>
+                                    <div id="uploaded-statement-list-container">
+                                        <ul>
+                                            <li v-for="uploadedStatement in uploadedStatementList">{{ uploadedStatement }}</li>
+                                        </ul>
+                                    </div>
+                                    <div class="button-container row">
+                                        <div class="button-container col-sm-5">
+                                            <input id="fileInput" type="file" @change="uploadNewStatement($event)" />
+                                        </div>
+
+                                        <div class="button-container col-sm-6">
+                                            <button type="button" class="btn btn-light" @click="triggerAnalysis" :disabled="uploadedStatementList.length < 1">Analyse</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-7">
+                            <div id="pie-chart-panel" class="row panel" v-show="pieChartPanelVisible">
+                                <canvas id="pie-chart-canvas"></canvas>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="col-lg-7">
-                <div id="pie-chart-panel" class="row panel" v-show="pieChartPanelVisible">
-                    <canvas id="pie-chart-canvas"></canvas>
+                <div class="tab-pane fade" id="tab-2-content" role="tabpanel" aria-labelledby="nav-tab-2">
+                    <div class="col-lg-12">
+                        <div id="line-chart-panel" class="row panel">
+                            <canvas id="line-chart-canvas"></canvas>
+                        </div>
+                    </div>
                 </div>
+                
             </div>
         </div>
+
 
         <div class="row">
             <div id="logListPanel" class="container panel panel-default custom-panel">
