@@ -22,60 +22,39 @@ new Vue({
 	el: '#line-chart-panel',
 	data() {
 		return {
-			categorisedTransactions: []
+			analysisListItems: [],
+			allAnalysisData: []
 		}
 	},
 	methods: {
-		getColours: function(numberOfColours)
+		rebuildLineChart: function(data)
 		{
-			const CHART_COLORS = [
-				'rgb(255, 99, 132)',
-				'rgb(255, 159, 64)',
-				'rgb(255, 205, 86)',
-				'rgb(75, 192, 192)',
-				'rgb(54, 162, 235)',
-				'rgb(153, 102, 255)',
-				'rgb(201, 203, 207)'
-			];
+			const labels = this.analysisListItems;
+			const categories = Object.keys(data);
+			let colours = Utils.getColourList(categories.length);
+			let datasets = [];
 
-			let firstColour = CHART_COLORS[0];
-			let coloursForReturn = [firstColour];
-			let previousColourIndex;
+			for(let categoryIndex = 0; categoryIndex < categories.length; categoryIndex++)
+			{
+				let category = categories[categoryIndex];
+				let dataPointList = data[category];
 
-			for (var i = 0; i < numberOfColours; i++)
-			{	
-				let colourIndex;
-				while(true)
-				{
-					colourIndex = Math.floor((Math.random() * CHART_COLORS.length));
-					if(colourIndex != previousColourIndex && colourIndex != 0)
-						break;
-				}
-				coloursForReturn.push(CHART_COLORS[colourIndex]);
-				previousColourIndex = colourIndex
+
+				datasets.push({
+					label: category,
+					data: dataPointList,
+					fill: false,
+					borderColor: colours[categoryIndex],
+					tension: 0.1,
+					backgroundColor : colours[categoryIndex]
+				})
 			}
-			return coloursForReturn;
-		},
-		rebuildLineChart: function()
-		{
-			// let labels = this.categorisedTransactions.map((transaction) => transaction.Category);
-			
-			const labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"];
-			// let data = this.categorisedTransactions.map((transaction) => transaction.TotalValue);
 
-			let colours = this.getColours(labels.length);
 			const config = {
 				type : 'line',
 				data : {
 					labels: labels,
-					datasets: [{
-						label: 'My First Dataset',
-						data: [65, 59, 80, 81, 56, 55, 40],
-						fill: false,
-						borderColor: 'rgb(75, 192, 192)',
-						tension: 0.1,
-						backgroundColor : colours
-					}]
+					datasets: datasets
 				},
 				options : {
 					title : {
@@ -95,6 +74,9 @@ new Vue({
 					}
 				}
 			};
+
+			console.log("labels");
+			console.log(labels);
 	
 			const lineChartPanel = document.getElementById('line-chart-canvas');
 	
@@ -104,17 +86,135 @@ new Vue({
 			lineCharts = [];
 			lineCharts.push(new Chart(lineChartPanel, config));
 		},
+		getAnalysisListItems: function(successCallback, failureCallback)
+		{
+			let root = protobuf.Root.fromJSON(AnalysisNameList);
+			let AnalysisNameListType = root.lookupType("communication.AnalysisNameList");
+			let vueComponent = this;
+
+			// Send the Protobuf data in a POST request
+			fetch('/api/analysis-listing', {
+				method: 'Get',
+				headers: {
+					"Accept": "application/x-protobuf",
+				},
+			})
+			.then(response => response.arrayBuffer())  // Get the response as an array buffer
+			.then(responseData => {
+
+				// Deserialize the Protobuf response
+				let responseAsUintArr = new Uint8Array(responseData);
+
+				let errMsg = AnalysisNameListType.verify(responseAsUintArr);
+				if (errMsg)
+					throw Error(errMsg);
+
+				vueComponent.analysisListItems = AnalysisNameListType.decode(responseAsUintArr).analysisName
+
+				//sort list items
+				vueComponent.analysisListItems.sort((a, b) => {
+					let pattern = /.*(\d{2})-(\d{2})-(\d{4})_(\d{2})-(\d{2})-(\d{4})\.json/ig;
+					const matchesA = [...a.matchAll(pattern)][0];
+					const matchesB = [...b.matchAll(pattern)][0];
+					const aRep = matchesA[6] + matchesA[5] + matchesA[4];
+					const bRep = matchesB[6] + matchesB[5] + matchesB[4];
+					return parseInt(aRep) - parseInt(bRep)
+				});
+				
+				console.log(vueComponent.analysisListItems);
+
+				successCallback(vueComponent.analysisListItems);
+			})
+			.catch(error => {
+				console.error('Error sending Protobuf data:', error);
+				failureCallback();
+			});
+		},
+		populateAnalysesData: function()
+		{
+			let vueComponent = this;
+			this.getAnalysisListItems(function(analysesNames){
+				let requests = [];
+				let root = protobuf.Root.fromJSON(AnalysisData);
+				let AnalysisDataType = root.lookupType("communication.AnalysisData");
+
+				for(let analysesName of analysesNames)
+				{
+					requests.push(new Promise(function(resolve, reject) {
+
+						// Send the Protobuf data in a POST request
+						fetch(`/api/analysis-data/${analysesName}`, {
+							method: 'Get',
+							headers: {
+								// 'Content-Type': 'application/x-protobuf',  // Indicate Protobuf content
+								"Accept": "application/x-protobuf",
+							},
+							// body: buffer  // Send the binary Protobuf data
+						})
+						.then(response => response.arrayBuffer())  // Get the response as an array buffer
+						.then(responseData => {
+
+							// Deserialize the Protobuf response
+							let responseAsUintArr = new Uint8Array(responseData);
+
+							let errMsg = AnalysisDataType.verify(responseAsUintArr);
+							if (errMsg)
+								throw Error(errMsg);
+
+							let analysisData = AnalysisDataType.decode(responseAsUintArr);
+
+							let analysesData = {
+								"CategorisedTransactions": analysisData.CategorisedTransactions,
+								"analysisDataFileName": analysesName
+							}
+
+							console.log(analysesData);
+							resolve(analysesData);
+						})
+						.catch(error => {
+							console.error('Error sending Protobuf data:', error);
+							reject();
+						});						
+					}));
+				}
+
+				Promise.all(requests).then((results) => {
+					console.log("Promise resolution success.");
+					console.log(results);
+					vueComponent.rebuildLineChart(vueComponent.formatAnalysesData(results));
+				}).catch((error) => {
+					console.log("Promise resolution failure.");
+					console.log(error);
+				});
+			});
+		},
+		formatAnalysesData: function(analysisData){
+			let categoryLists = {};
+			let analysisNames = []
+
+			for(let analysisIndex = 0; analysisIndex < analysisData.length; analysisIndex++)
+			{
+				let analysis = analysisData[analysisIndex];
+				analysisNames.push(analysis.analysisDataFileName);
+				let categorisedTransactions = analysis.CategorisedTransactions;
+
+				for(let categoryDataIndex = 0; categoryDataIndex < categorisedTransactions.length; categoryDataIndex++)
+				{
+					let categoryData = categorisedTransactions[categoryDataIndex];
+					if (!(categoryData.Category in categoryLists))
+						categoryLists[categoryData.Category] = []
+
+					categoryLists[categoryData.Category].push(categoryData.TotalValue);
+				}
+			}
+
+			console.log(analysisNames);
+			console.log(categoryLists);
+			return categoryLists;
+		}
 	},
 	mounted() {
-		let vueComponent = this;
-		// Vue.prototype.$bus.$on(loadNewAnalysisEvent, (payload) => {
 
-		// 	console.log(`On 'loadNewAnalysisEvent' received in lineChartPanel payload=`, payload);
-		// 	vueComponent.analysisDataFileName = payload.analysisDataFileName;
-		// 	vueComponent.categorisedTransactions = payload.CategorisedTransactions;
-		// 	vueComponent.rebuildlineChart();
-		// });
-
-		this.rebuildLineChart();
+		this.populateAnalysesData();
 	}
 });

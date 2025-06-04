@@ -6,6 +6,7 @@
         "node_modules/bootstrap/dist/js/bootstrap.min.js",
         "node_modules/chart.js/dist/chart.umd.js",
         "node_modules/vue/dist/vue.min.js",
+        "js/utils.js",
         "js/bus.js",
         "js/vueBusEvents.js",
         "js/analysisListPanel.js",
