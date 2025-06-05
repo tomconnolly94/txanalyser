@@ -1,5 +1,6 @@
 use std::{collections::HashMap, error::Error, fmt};
 use log;
+use rust_decimal::dec;
 use crate::structs::transaction::Transaction;
 
 
@@ -40,7 +41,7 @@ pub fn classify_transactions(transactions: Vec<Transaction>, classification_conf
 
     for transaction in transactions{
 
-        if transaction.value <= 0.0 {
+        if transaction.value <= dec!(0.0) {
             // log::error!("transaction value={transaction_value} is less than 0 for transaction={transaction_description}", transaction_value=transaction.value, transaction_description=transaction.description);
             continue;
         }

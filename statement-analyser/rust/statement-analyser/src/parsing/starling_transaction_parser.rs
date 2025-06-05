@@ -1,6 +1,8 @@
-use std::error::Error;
+use std::{error::Error, str::FromStr};
 use crate::structs::transaction::Transaction;
 use csv::StringRecord;
+use rust_decimal::Decimal;
+use rust_decimal::dec;
 
 use super::config_parser::parse_transaction_date;
 
@@ -12,7 +14,7 @@ pub fn parse_starling_string_records_to_transactions(string_records: &Vec<String
     for string_record in string_records {
 
         let raw_tx_value: String = string_record[4].to_string();
-        let tx_value_result: Result<f32, std::num::ParseFloatError> = raw_tx_value.parse::<f32>();
+        let tx_value_result: Result<Decimal, rust_decimal::Error> = Decimal::from_str(raw_tx_value.as_str());
         let tx_description = string_record[1].to_string();
 
         if let Err(_err) = tx_value_result {
@@ -28,7 +30,7 @@ pub fn parse_starling_string_records_to_transactions(string_records: &Vec<String
             return Err(format!("Failed to parse transaction date from transaction=`{tx_description}` date=`{date}`", tx_description=&tx_description, date=&date).into());
         }
 
-        let tx_value = tx_value_result.unwrap() * -1.0; // safe to unwrap because of Err check above;
+        let tx_value: Decimal = tx_value_result.unwrap().round_dp(2) * dec!(-1); // safe to unwrap because of Err check above;
         let description = format!("{description1} - {description2}", description1=string_record[1].to_string(), description2=string_record[2].to_string());
 
         let transaction = Transaction {
@@ -49,6 +51,8 @@ pub fn parse_starling_string_records_to_transactions(string_records: &Vec<String
 
 #[cfg(test)]
 mod tests {
+    use rust_decimal::dec;
+
     use super::*;
 
     #[test]
@@ -67,15 +71,15 @@ mod tests {
         let transaction1 = transactions.get(0).unwrap();
         assert_eq!("merchant1 - tx description 1", transaction1.description);
         assert_eq!("10/01/2025", transaction1.date);
-        assert_eq!(1.5, transaction1.value);
+        assert_eq!(dec!(1.5), transaction1.value);
         let transaction2 = transactions.get(1).unwrap();
         assert_eq!("merchant2 - tx description 2", transaction2.description);
         assert_eq!("12/01/2025", transaction2.date);
-        assert_eq!(22.80, transaction2.value);
+        assert_eq!(dec!(22.80), transaction2.value);
         let transaction3 = transactions.get(2).unwrap();
         assert_eq!("merchant3 - tx description 3", transaction3.description);
         assert_eq!("15/01/2025", transaction3.date);
-        assert_eq!(30.50, transaction3.value);
+        assert_eq!(dec!(30.50), transaction3.value);
     }
 
     #[test]

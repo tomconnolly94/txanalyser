@@ -1,5 +1,7 @@
 use std::collections::HashMap;
 use std::error::Error;
+use rust_decimal::Decimal;
+
 use crate::structs::transaction::Transaction;
 use crate::transaction_classification::transaction_classifier::classify_transactions;
 use crate::transaction_classification::transaction_totaler::total_transactions;
@@ -56,7 +58,7 @@ pub fn execute_program(statement_filenames: Vec<String>) -> Result<(), Box<dyn E
     };
 
 
-    let transaction_category_totals: HashMap<String, f32> = match total_transactions(&classified_transactions) {
+    let transaction_category_totals: HashMap<String, Decimal> = match total_transactions(&classified_transactions) {
         Ok(classified_transactions) => classified_transactions,
         Err(error) => {
             log::error!("Error during classify_transactions() error={error}", error=error);

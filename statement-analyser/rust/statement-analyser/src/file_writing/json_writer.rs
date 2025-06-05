@@ -1,4 +1,5 @@
 use std::{collections::HashMap, env, error::Error, fs::File, io::Write};
+use rust_decimal::Decimal;
 use serde_json::Value;
 
 use crate::structs::transaction::Transaction;
@@ -24,7 +25,7 @@ fn merge(a: &mut Value, b: Value) {
 }
 
 
-pub fn write_output_to_json_file(filename: &str, classified_transactions: HashMap<String, Vec<Transaction>>, category_totals: HashMap<String, f32>) -> Result<(), Box<dyn Error>> {
+pub fn write_output_to_json_file(filename: &str, classified_transactions: HashMap<String, Vec<Transaction>>, category_totals: HashMap<String, Decimal>) -> Result<(), Box<dyn Error>> {
 
     let category_totals_json = serde_json::json!({"totals": category_totals});
     let classified_transactions_json = serde_json::json!(classified_transactions);

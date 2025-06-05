@@ -1,6 +1,7 @@
-use std::error::Error;
+use std::{error::Error, str::FromStr};
 use crate::structs::transaction::Transaction;
 use csv::StringRecord;
+use rust_decimal::Decimal;
 use super::config_parser::parse_transaction_date;
 
 
@@ -10,7 +11,7 @@ pub fn parse_amex_string_records_to_transactions(string_records: &Vec<StringReco
     
     for string_record in string_records {
         let raw_tx_value: String = string_record[2].to_string();
-        let tx_value_result: Result<f32, std::num::ParseFloatError> = raw_tx_value.parse::<f32>();
+        let tx_value_result: Result<Decimal, rust_decimal::Error> = Decimal::from_str(raw_tx_value.as_str());
         let tx_description = string_record[1].to_string();
 
         if let Err(_err) = tx_value_result {
@@ -29,7 +30,7 @@ pub fn parse_amex_string_records_to_transactions(string_records: &Vec<StringReco
         let transaction = Transaction {
             date,
             description: string_record[1].to_string(),
-            value: tx_value_result.unwrap() // safe to unwrap because of Err check above
+            value: tx_value_result.unwrap().round_dp(2) // safe to unwrap because of Err check above
         };
         transactions.push(transaction);
     }
@@ -45,6 +46,7 @@ pub fn parse_amex_string_records_to_transactions(string_records: &Vec<StringReco
 #[cfg(test)]
 mod tests {
     use super::*;
+use rust_decimal::dec;
 
     #[test]
     fn test_parse_amex_string_records_to_transactions_valid() {
@@ -62,15 +64,15 @@ mod tests {
         let transaction1 = transactions.get(0).unwrap();
         assert_eq!("merchant1      location1", transaction1.description);
         assert_eq!("10/01/2025", transaction1.date);
-        assert_eq!(1.5, transaction1.value);
+        assert_eq!(dec!(1.5), transaction1.value);
         let transaction2 = transactions.get(1).unwrap();
         assert_eq!("merchant2      location1", transaction2.description);
         assert_eq!("12/01/2025", transaction2.date);
-        assert_eq!(22.80, transaction2.value);
+        assert_eq!(dec!(22.80), transaction2.value);
         let transaction3 = transactions.get(2).unwrap();
         assert_eq!("merchant3      location2", transaction3.description);
         assert_eq!("15/01/2025", transaction3.date);
-        assert_eq!(30.50, transaction3.value);
+        assert_eq!(dec!(30.50), transaction3.value);
     }
 
     #[test]

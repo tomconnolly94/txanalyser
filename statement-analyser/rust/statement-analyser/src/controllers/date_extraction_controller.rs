@@ -3,7 +3,6 @@ use chrono::NaiveDate;
 
 use crate::structs::transaction::Transaction;
 
-
 pub fn extract_earliest_and_latest_dates_from_transactions(transactions: &Vec<Transaction>) -> Result<(String, String), Box<dyn Error>> {
 
     if transactions.len() < 1 {
@@ -47,6 +46,8 @@ pub fn extract_earliest_and_latest_dates_from_transactions(transactions: &Vec<Tr
 
 #[cfg(test)]
 mod tests {
+    use rust_decimal::dec;
+
     use super::*;
 
     #[test]
@@ -59,12 +60,12 @@ mod tests {
             Transaction{
                 date: early_date_string.to_string(),
                 description: "fake transaction 1".to_string(),
-                value: 1.5
+                value: dec!(1.5)
             }, 
             Transaction{
                 date: late_date_string.to_string(),
                 description: "fake transaction 2".to_string(),
-                value: 1.5
+                value: dec!(1.5)
             }
         ];
 
@@ -91,12 +92,12 @@ mod tests {
             Transaction{
                 date: bad_early_date_string.to_string(),
                 description: "fake transaction 1".to_string(),
-                value: 1.5
+                value: dec!(1.5)
             }, 
             Transaction{
                 date: late_date_string.to_string(),
                 description: "fake transaction 2".to_string(),
-                value: 1.5
+                value: dec!(1.5)
             }
         ];
 
