@@ -208,13 +208,27 @@ new Vue({
 				}
 			}
 
+
+			// pad categoryLists to make sure they all have the same number of values
+			let categories = Object.keys(categoryLists);
+			for(let categoryIndex = 0; categoryIndex < categories.length; categoryIndex++)
+			{
+				let categoryName = categories[categoryIndex];
+				if(categoryLists[categoryName].length >= analysisData.length)
+					continue;
+
+				let padLength = analysisData.length - categoryLists[categoryName].length;
+				let padArray = new Array(padLength).fill(0);
+
+				categoryLists[categoryName].push.apply(categoryLists[categoryName], padArray);
+			}
+
 			console.log(analysisNames);
 			console.log(categoryLists);
 			return categoryLists;
 		}
 	},
 	mounted() {
-
 		this.populateAnalysesData();
 	}
 });

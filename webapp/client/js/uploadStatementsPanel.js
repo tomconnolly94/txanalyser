@@ -23,24 +23,19 @@ new Vue({
 			// TODO: check here for duplicate file, dont upload same file twice in same analysis
 
 			if (file) {
-				try {
-					// upload file to server
-
-					var data = new FormData()
-					data.append('file', file)
-					
-					fetch('/api/upload-file', {
-						method: 'POST',
-						body: data
-					})
-
+				var data = new FormData()
+				data.append('file', file)
+				
+				fetch('/api/upload-file', {
+					method: 'POST',
+					body: data
+				}).then(responseData => {
 					this.uploadedStatementList.push(file.name);
 					event.target.value = "";
-
-				} catch (error) {
+					console.info(responseData);
+				}).catch(error => {
 					console.error(error);
-				} finally {
-				}
+				});
 			}
 			else{
 				console.log("Error, could not find a file to upload");

@@ -98,5 +98,4 @@ namespace server.EndpointHandlers
             return Results.Ok();
         }
     }
-
 }

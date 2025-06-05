@@ -19,7 +19,10 @@ new Vue({
 			selectedTransactionCategory: "Other",
 			destinationTransactionCategory: "Other",
 			analysisDataFileName: "",
-			selectedCategoryTransactionsTotal: 0
+			selectedCategoryTransactionsTotal: 0,
+			newConfigRuleValue: "",
+			newConfigRuleAdditionResponseMessage: "",
+			newConfigRuleCategory: "Other",
 		}
 	},
 	mounted() {
@@ -33,7 +36,8 @@ new Vue({
 		});
 	},
 	methods: {
-		selectNewTransactionCategory: function (){
+		selectNewTransactionCategory: function ()
+		{
 			this.selectedCategoryTransactionsTotal = 0;
 			// console.log(element.Category);
 			this.allTransactionList.every(element => {
@@ -51,32 +55,31 @@ new Vue({
 				return true;
 			});
 		},
-		sendUpdateAnalysisRequest: function (){
+		sendUpdateAnalysisRequest: function ()
+		{
+			let root = protobuf.Root.fromJSON(AnalysisDataUpdateRequest);
 
-
-			var root = protobuf.Root.fromJSON(AnalysisDataUpdateRequest);
-
-			var AnalysisDataUpdateRequestType = root.lookupType("communication.AnalysisDataUpdateRequest");
+			let ClassificationConfigUpdateRequestType = root.lookupType("communication.AnalysisDataUpdateRequest");
 	
 			console.log(this.selectedTransactionList)
 
-			var payload = {
+			let payload = {
 				FromCategory: this.selectedTransactionCategory,
 				ToCategory: this.destinationTransactionCategory,
 				TransactionDescriptions: this.selectedTransactionList
 			};
 	
 			// Verify the payload if necessary (i.e. when possibly incomplete or invalid)
-			var errMsg = AnalysisDataUpdateRequestType.verify(payload);
+			let errMsg = ClassificationConfigUpdateRequestType.verify(payload);
 			if (errMsg)
 			    throw Error(errMsg);
 	
 			// Create a new message
-			var message = AnalysisDataUpdateRequestType.create(payload); // or use .fromObject if conversion is necessary
+			let message = ClassificationConfigUpdateRequestType.create(payload); // or use .fromObject if conversion is necessary
 			console.log(`message: ${message}`);
 	
 			// Encode a message to an Uint8Array (browser) or Buffer (node)
-			var buffer = AnalysisDataUpdateRequestType.encode(message).finish();
+			let buffer = ClassificationConfigUpdateRequestType.encode(message).finish();
 			// ... do something with buffer
 			console.log(`buffer: ${buffer}`);
 
@@ -93,6 +96,59 @@ new Vue({
 				console.log('responseData:', responseData);
 				console.log('Triggered event: ', reloadAnalysisEvent);
 				Vue.prototype.$bus.$emit(reloadAnalysisEvent);
+			})
+			.catch(error => {
+				console.error('Error sending Protobuf data:', error);
+			})
+			.finally(() => {
+				this.selectedTransactionList = [];
+			});
+		},
+		onCheckBoxSelected: function (event)
+		{
+			console.log(event);
+			console.log("onCheckBoxChanged");
+			this.newConfigRuleValue = event.originalTarget.value;
+			this.newConfigRuleAdditionResponseMessage = "";
+			console.log(this.newConfigRuleValue);
+		},
+		addNewConfigRule: function () 
+		{
+			let vueComponent = this;
+			let root = protobuf.Root.fromJSON(ClassificationConfigUpdateRequest);
+			let ClassificationConfigUpdateRequestType = root.lookupType("communication.ClassificationConfigUpdateRequest");
+
+			let payload = {
+				Category: this.newConfigRuleCategory,
+				ConfigRuleContent: this.newConfigRuleValue
+			};
+	
+			// Verify the payload if necessary (i.e. when possibly incomplete or invalid)
+			let errMsg = ClassificationConfigUpdateRequestType.verify(payload);
+			if (errMsg)
+			    throw Error(errMsg);
+	
+			// Create a new message
+			let message = ClassificationConfigUpdateRequestType.create(payload); // or use .fromObject if conversion is necessary
+			console.log(`message: ${message}`);
+	
+			// Encode a message to an Uint8Array (browser) or Buffer (node)
+			let data = ClassificationConfigUpdateRequestType.encode(message).finish();
+			// ... do something with buffer
+			console.log(`buffer: ${data}`);
+
+
+			// Send the Protobuf data in a POST request
+			fetch('/api/config-rule', {
+				method: 'Post',
+				headers: {
+					"Accept": "application/x-protobuf",
+				},
+				body: data
+			})
+			.then(responseData => {
+				console.log('responseData:', responseData);
+				vueComponent.newConfigRuleAdditionResponseMessage = `New config rule: '${vueComponent.newConfigRuleValue}' added to the '${vueComponent.newConfigRuleCategory}' category`;
 			})
 			.catch(error => {
 				console.error('Error sending Protobuf data:', error);

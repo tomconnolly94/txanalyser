@@ -1,4 +1,3 @@
-
 using server.EndpointHandlers;
 
 namespace server;
@@ -30,6 +29,10 @@ public class RouteMapper
         webApplication.MapGet(AddApiPrefix("statement-analysis-log-files"), delegate (HttpContext context)
         {
             return new StatementAnalyserLogRetriever(logger, configuration).ListLogFiles();
+        });
+        webApplication.MapPost(AddApiPrefix("config-rule"), delegate (HttpContext context)
+        {
+            return new ClassificationConfigUpdater(logger, configuration).UpdateClassificationConfigAsync(context);
         });
     }
 

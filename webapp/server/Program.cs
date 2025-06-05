@@ -114,7 +114,7 @@ new RouteMapper(ref app, configuration, logger);
 // fallback function to log unrecognised requests
 app.MapFallback(async context =>
 {
-    logger.LogError($"Request made to {context.Request.Path} which is not a path on this server. Responding with an error");
+    logger.LogError($"{context.Request.Method} request made to {context.Request.Path} which is not a path on this server. Responding with an error");
     context.Response.StatusCode = 404; // Not Found
     await context.Response.WriteAsync("This endpoint was not found. <a href=\"/\">Home?</a>");
 });
