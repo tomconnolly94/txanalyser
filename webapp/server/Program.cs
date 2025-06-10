@@ -72,8 +72,10 @@ logger.LogInformation($"ENVIRONMENT={ENVIRONMENT}");
 logger.LogInformation($"appsettingsJsonFile={appsettingsJsonFile}");
 string STATEMENT_ANALYSER_LOG_DIR = configuration.GetValue<string>("STATEMENT_ANALYSER_LOG_DIR") ?? "";
 string CLASSIFICATION_CONFIG_DIR = configuration.GetValue<string>("CLASSIFICATION_CONFIG_DIR") ?? "";
+string ANALYSIS_OUTPUT_DIR = configuration.GetValue<string>("ANALYSIS_OUTPUT_DIR") ?? "";
 logger.LogInformation($"STATEMENT_ANALYSER_LOG_DIR={STATEMENT_ANALYSER_LOG_DIR}");
 logger.LogInformation($"CLASSIFICATION_CONFIG_DIR={CLASSIFICATION_CONFIG_DIR}");
+logger.LogInformation($"ANALYSIS_OUTPUT_DIR={ANALYSIS_OUTPUT_DIR}");
 
 /* ##### Logging config start ##### */
 

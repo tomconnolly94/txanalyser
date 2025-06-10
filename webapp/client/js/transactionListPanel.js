@@ -47,13 +47,15 @@ new Vue({
 					this.selectedCategoryTransactionList = element.Transactions;
 					// total transaction values into this.selectedCategoryTransactionsTotal
 					this.selectedCategoryTransactionList.every(element => {
-						this.selectedCategoryTransactionsTotal += element.Value;
+						this.selectedCategoryTransactionsTotal = parseFloat((this.selectedCategoryTransactionsTotal + element.Value).toFixed(2));
+						element.Value = element.Value.toFixed(2);
 						return true;
 					});
 					return false;
 				}
 				return true;
 			});
+			this.selectedCategoryTransactionsTotal = this.selectedCategoryTransactionsTotal.toFixed(2);
 		},
 		sendUpdateAnalysisRequest: function ()
 		{
