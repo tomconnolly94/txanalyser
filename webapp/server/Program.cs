@@ -71,7 +71,9 @@ var logger = loggerFactory.CreateLogger<Program>();
 logger.LogInformation($"ENVIRONMENT={ENVIRONMENT}");
 logger.LogInformation($"appsettingsJsonFile={appsettingsJsonFile}");
 string STATEMENT_ANALYSER_LOG_DIR = configuration.GetValue<string>("STATEMENT_ANALYSER_LOG_DIR") ?? "";
+string CLASSIFICATION_CONFIG_DIR = configuration.GetValue<string>("CLASSIFICATION_CONFIG_DIR") ?? "";
 logger.LogInformation($"STATEMENT_ANALYSER_LOG_DIR={STATEMENT_ANALYSER_LOG_DIR}");
+logger.LogInformation($"CLASSIFICATION_CONFIG_DIR={CLASSIFICATION_CONFIG_DIR}");
 
 /* ##### Logging config start ##### */
 

@@ -21,6 +21,7 @@ WORKDIR $PROJDIR
 # Copy server files and project files
 COPY webapp $WEBAPP_DIR
 COPY statement-analyser/rust/statement-analyser $TXANALYSER_DIR
+COPY ./entrypoint.sh $PROJDIR
 
 # install apk dependencies
 RUN apk update && apk add npm grpc-plugins gcc rust cargo
@@ -43,4 +44,11 @@ WORKDIR $WEBAPP_SERVER_DIR
 RUN dotnet restore && dotnet publish -c Release -o out
 
 # run the dll
-ENTRYPOINT ["dotnet", "bin/Release/net9.0/server.dll"]
+# ENTRYPOINT ["dotnet", "bin/Release/net9.0/server.dll"]
+
+# Set the working directory to $PROJDIR
+WORKDIR $PROJDIR
+RUN ls
+
+# run entrypoint script
+CMD ["/proj-dir/entrypoint.sh"]

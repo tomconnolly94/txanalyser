@@ -20,6 +20,14 @@ html, body {
     height: 100%;
 }
 
+.breakdown-panel {
+    border-style: solid;
+}
+
+.plural-p {
+    display:inline;
+}
+
 /* general styles */
 
 
@@ -28,6 +36,7 @@ html, body {
 #title-container h1{
     text-align: center;
 }
+
 #title-container{
     padding: 30px;
 }
@@ -49,6 +58,10 @@ html, body {
 
 
 /* analyses list styles */
+
+#analyses-list {
+    list-style-type: none;
+}
 
 .analyses-list-item {
     margin: 5px 0px;

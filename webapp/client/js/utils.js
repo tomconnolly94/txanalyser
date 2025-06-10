@@ -29,5 +29,13 @@ let Utils = {
             previousColourIndex = colourIndex
         }
         return coloursForReturn;
+    },
+    sortAnalysesFileNames: function(a, b){
+        let pattern = /.*(\d{2})-(\d{2})-(\d{4})_(\d{2})-(\d{2})-(\d{4})\.json/ig;
+        const matchesA = [...a.matchAll(pattern)][0];
+        const matchesB = [...b.matchAll(pattern)][0];
+        const aRep = matchesA[6] + matchesA[5] + matchesA[4];
+        const bRep = matchesB[6] + matchesB[5] + matchesB[4];
+        return parseInt(aRep) - parseInt(bRep)
     }
 }

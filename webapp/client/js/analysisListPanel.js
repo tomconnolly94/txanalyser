@@ -88,6 +88,10 @@ new Vue({
 					throw Error(errMsg);
 
 				vueComponent.analysisListItems = AnalysisNameListType.decode(responseAsUintArr).analysisName;
+
+				//sort list items
+				vueComponent.analysisListItems.sort(Utils.sortAnalysesFileNames);
+				vueComponent.analysisListItems.reverse();
 			})
 			.catch(error => {
 				console.error('Error sending Protobuf data:', error);

@@ -1,5 +1,5 @@
 use std::{collections::HashMap, error::Error};
-use std::fs;
+use std::{env, fs};
 
 use chrono::NaiveDate;
 use csv::StringRecord;
@@ -7,10 +7,19 @@ use csv::StringRecord;
 use crate::parsing::csv_reading::read_csv;
 
 
+fn get_config_dir() -> String{
+
+    match env::var("ANALYSIS_CONFIG_DIR"){
+        Ok(value) => value,
+        Err(_err) => "./config".to_string() // backup output directory
+    }
+}
+
 pub fn load_config() -> Result<HashMap<String, Vec<String>>, Box<dyn Error>> {
 
-    let config_file_name = "src/transaction_classification/classification_config.json";
-    let config_file_content: String = fs::read_to_string(config_file_name)?;
+    let config_directory = get_config_dir();
+    let config_file = format!("{config_directory}/classification_config.json");
+    let config_file_content: String = fs::read_to_string(config_file)?;
 
     return parse_config(&config_file_content, &read_csv);
 }
