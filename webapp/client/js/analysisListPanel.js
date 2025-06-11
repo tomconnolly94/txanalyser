@@ -23,7 +23,7 @@ new Vue({
 			let AnalysisDataType = root.lookupType("communication.AnalysisData");
 
 			// Send the Protobuf data in a POST request
-			fetch(`/api/analysis-data/${this.analysisId}`, {
+			fetch(`/api/analysis-data/${this.currentAnalysisId}`, {
 				method: 'Get',
 				headers: {
 					// 'Content-Type': 'application/x-protobuf',  // Indicate Protobuf content
@@ -48,7 +48,7 @@ new Vue({
 
 				let payload = {
 					"CategorisedTransactions": analysisData.CategorisedTransactions,
-					"analysisDataFileName": this.analysisId
+					"analysisDataFileName": this.currentAnalysisId
 				}
 
 				console.log(payload);
@@ -61,7 +61,7 @@ new Vue({
 
 		},
 		loadNewAnalysisToPieChart: function (analysisId){
-			this.analysisId = analysisId
+			this.currentAnalysisId = analysisId;
 			this.loadCurrentAnalysis();
 
 		},
