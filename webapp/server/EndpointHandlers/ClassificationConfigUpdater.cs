@@ -1,6 +1,8 @@
 
 using Communication;
 using Newtonsoft.Json.Linq;
+using System.Collections.Generic;
+
 
 namespace server.EndpointHandlers
 {
@@ -21,7 +23,6 @@ namespace server.EndpointHandlers
         private ClassificationConfigUpdateRequest GetClassificationConfigUpdateRequestFromHttpRequest(HttpRequest request)
         {
             var reqBodyStream = request.Body;
-            _logger.LogInformation($"obj={reqBodyStream}");
             var memoryStream = new MemoryStream();
             reqBodyStream.CopyToAsync(memoryStream);
             memoryStream.Seek(0, SeekOrigin.Begin); // reset stream
@@ -57,6 +58,13 @@ namespace server.EndpointHandlers
             // load the relevant array
             JArray selectedCategoryItems = (JArray)rawData[classificationConfigUpdateRequest.Category];
 
+            // exit early if this rule already exists in the config
+            if (selectedCategoryItems.Any(t => t.Value<string>() == classificationConfigUpdateRequest.ConfigRuleContent))
+            {
+                string errorString = $"{classificationConfigUpdateRequest.Category} already contains the rule {classificationConfigUpdateRequest.ConfigRuleContent}, doing nothing.";
+                _logger.LogError(errorString);
+                return Results.BadRequest(errorString);
+            }
             // add new item
             selectedCategoryItems.Add(classificationConfigUpdateRequest.ConfigRuleContent);
 
@@ -74,6 +82,7 @@ namespace server.EndpointHandlers
                 return Results.InternalServerError();
             }
 
+            _logger.LogInformation($"Request successful.");
             return Results.Ok();
         }
     }

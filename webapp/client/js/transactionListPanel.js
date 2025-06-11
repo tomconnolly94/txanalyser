@@ -150,7 +150,10 @@ new Vue({
 			})
 			.then(responseData => {
 				console.log('responseData:', responseData);
-				vueComponent.newConfigRuleAdditionResponseMessage = `New config rule: '${vueComponent.newConfigRuleValue}' added to the '${vueComponent.newConfigRuleCategory}' category`;
+				if(responseData.ok)
+					vueComponent.newConfigRuleAdditionResponseMessage = `New config rule: '${vueComponent.newConfigRuleValue}' added to the '${vueComponent.newConfigRuleCategory}' category`;
+				else
+					vueComponent.newConfigRuleAdditionResponseMessage = "Bad request, new config rule was not added. Check that the rule is not already in the config";
 			})
 			.catch(error => {
 				console.error('Error sending Protobuf data:', error);

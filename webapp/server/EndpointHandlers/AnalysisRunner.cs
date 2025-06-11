@@ -52,8 +52,8 @@ namespace server.EndpointHandlers
                 }
             };
             proc.Start();
-
             
+            _logger.LogInformation($"Request successful.");
             return Results.Ok();
         }
     }

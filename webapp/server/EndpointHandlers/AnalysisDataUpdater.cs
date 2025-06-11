@@ -95,6 +95,7 @@ namespace server.EndpointHandlers
                 return Results.InternalServerError();
             }
 
+            _logger.LogInformation($"Request successful.");
             return Results.Ok();
         }
     }
