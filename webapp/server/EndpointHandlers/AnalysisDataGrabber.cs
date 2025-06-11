@@ -56,16 +56,16 @@ namespace server.EndpointHandlers
                 if( key == "totals") continue;
                 
                 JArray transactionList = (JArray)ExtractJToken(rawData, key);
-                if(transactionList.Count == 0) 
-                    return Results.InternalServerError();
                 AnalysisDataTransactionList analysisDataTransactionList = new();
 
                 analysisDataTransactionList.Category = (string)key;
                 JObject totalsObj = (JObject)ExtractJToken(rawData, "totals");
-                if(!totalsObj.ContainsKey(key)) 
+                if (!totalsObj.ContainsKey(key))
+                {
+                    _logger.LogInformation($"Internal Server Error: Cannot find {key} in the totals object, aborting request.");
                     return Results.InternalServerError();
+                }
 
-                // analysisDataTransactionList.TotalValue = float.Parse(ExtractJToken(totalsObj, key).ToString());
 
                 foreach (var transaction in transactionList)
                 {
