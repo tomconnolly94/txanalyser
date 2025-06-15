@@ -32,8 +32,8 @@
                             <div class="row panel breakdown-panel">
                                 <div id="analysisListPanel" class="panel">
                                     <h3>Analyses</h3>
-                                    <ul id="analyses-list">
-                                        <li v-for="analysisListItem in analysisListItems" class="analyses-list-item">
+                                    <ul id="visible-analyses-list">
+                                        <li v-for="analysisListItem in visibleAnalysisListItems" class="analyses-list-item">
                                             <button type="button" class="btn btn-light"
                                                 @click="loadNewAnalysisToPieChart(analysisListItem)">
                                                 {{ analysisListItem }}
@@ -43,6 +43,33 @@
                                             </svg>
                                         </li>
                                     </ul>
+
+                                    <div class="accordion" id="accordionExample">
+                                        <div class="accordion-item">
+                                            <h2 class="accordion-header" id="headingOne">
+                                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                                                    More Analyses
+                                                </button>
+                                            </h2>
+                                            <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                                <div class="accordion-body">
+                                                    <ul id="accordion-analyses-list">
+                                                        <li v-for="analysisListItem in invisibleAnalysisListItems" class="analyses-list-item">
+                                                            <button type="button" class="btn btn-light"
+                                                                @click="loadNewAnalysisToPieChart(analysisListItem)">
+                                                                {{ analysisListItem }}
+                                                            </button>
+                                                            <svg v-show="analysisListItem == currentAnalysisId" width="30" height="30" fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
+                                                                <path fill-rule="evenodd" d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"/>
+                                                            </svg>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    
                                 </div>
                             </div>
 

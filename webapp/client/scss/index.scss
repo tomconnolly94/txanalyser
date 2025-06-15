@@ -59,8 +59,13 @@ html, body {
 
 /* analyses list styles */
 
-#analyses-list {
+#visible-analyses-list {
     list-style-type: none;
+}
+
+#accordion-analyses-list {
+    list-style-type: none;
+    padding-left:0px;
 }
 
 .analyses-list-item {

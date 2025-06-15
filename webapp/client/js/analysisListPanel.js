@@ -13,7 +13,9 @@ new Vue({
 	data() {
 		return {
 			analysisListItems: [],
-			currentAnalysisId: ""
+			currentAnalysisId: "",
+			visibleAnalysisListItems: [],
+			invisibleAnalysisListItems: [],
 		}
 	},
 	methods: {
@@ -92,6 +94,10 @@ new Vue({
 				//sort list items
 				vueComponent.analysisListItems.sort(Utils.sortAnalysesFileNames);
 				vueComponent.analysisListItems.reverse();
+
+				vueComponent.visibleAnalysisListItems = vueComponent.analysisListItems.slice(0, 3);
+				vueComponent.invisibleAnalysisListItems = vueComponent.analysisListItems.slice(3, vueComponent.analysisListItems.length);
+
 			})
 			.catch(error => {
 				console.error('Error sending Protobuf data:', error);
