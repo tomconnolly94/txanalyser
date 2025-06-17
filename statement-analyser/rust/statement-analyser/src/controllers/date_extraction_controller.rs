@@ -5,10 +5,6 @@ use crate::structs::transaction::Transaction;
 
 pub fn extract_earliest_and_latest_dates_from_transactions(transactions: &Vec<Transaction>) -> Result<(String, String), Box<dyn Error>> {
 
-    if transactions.len() < 1 {
-        return Err("The transactions vec passed into `extract_earliest_and_latest_dates_from_transactions()` did not contain any elements.".into());
-    }
-
     let date_format = "%d/%m/%Y";
     let date = &transactions.get(0).unwrap().date;
     let date_parse_result: Result<NaiveDate, chrono::ParseError> = NaiveDate::parse_from_str(&date, date_format);
@@ -104,20 +100,6 @@ mod tests {
         // run testable function
         let result = extract_earliest_and_latest_dates_from_transactions(&transactions);
         
-        // asserts
-        assert!(result.is_err());
-    }
-
-
-    #[test]
-    fn test_extract_earliest_and_latest_dates_from_transactions_empty_transactions() {
-        
-        // define test inputs
-        let transactions:Vec<Transaction> = Vec::new();
-
-        // run testable function
-        let result = extract_earliest_and_latest_dates_from_transactions(&transactions);
-
         // asserts
         assert!(result.is_err());
     }

@@ -7,6 +7,10 @@
 	"settings": {
 		"rust-analyzer.linkedProjects": [
 			"statement-analyser/rust/statement-analyser/Cargo.toml"
-		]
+		],
+		"[rust]": {
+			"editor.defaultFormatter": "rust-lang.rust-analyzer",
+			"editor.formatOnSave": true
+		}
 	}
 }

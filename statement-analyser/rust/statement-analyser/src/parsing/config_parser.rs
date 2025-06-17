@@ -27,37 +27,41 @@ pub fn load_config() -> Result<HashMap<String, Vec<String>>, Box<dyn Error>> {
 
 fn parse_config(config_file_content: &String, read_csv: &dyn Fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>>) -> Result<HashMap<String, Vec<String>>, Box<dyn Error>> {
 
-    let pubs_file_name = "src/transaction_classification/open_pubs.csv".to_string();
+    // hard coded because its not changed often and does not need to persist dynamic changes
+    let pubs_file_name = "config/open_pubs.csv".to_string();
 
-    let classification_config = match serde_json::from_str::<HashMap<String, Vec<String>>>(&config_file_content) {
+    let classification_config: HashMap<String, Vec<String>> = match serde_json::from_str::<HashMap<String, Vec<String>>>(&config_file_content) {
         Ok(mut classification_config) => {
+
+            if classification_config.is_empty(){
+                return Err(format!("Error, empty json parsed from string when trying to load classification_config").into());
+            }
+
             let mut pub_names: Vec<String> = match read_csv(&pubs_file_name) {
                 Ok(pubs_records) => {
+                    if pubs_records.is_empty() {
+                        return Err(format!("Error when loading pub names with read_csv pub_records is empty file={pubs_file_name}", pubs_file_name=&pubs_file_name).into());
+                    }
                     pubs_records.iter().map(|pub_record| pub_record[1].to_string()).collect::<Vec<String>>()
                 },
                 Err(error) => {
-                    log::error!("Error when loading pub names with read_csv error={error}", error=error);
-                    Vec::new()
-                },
+                    return Err(format!("Error loading pub names with read_csv file={pubs_file_name} error={error}", pubs_file_name=pubs_file_name, error=error).into());
+                }
             };
 
-            if !classification_config.contains_key("Pubs"){
-                HashMap::new()
+            if !classification_config.contains_key("Pubs") {
+                log::warn!("classification_config does not contain a 'Pubs' field, adding one now to load {pubs_file_name} into", pubs_file_name=&pubs_file_name);
+                classification_config.insert(String::from("Pubs"), Vec::new());
             }
-            else{
-                classification_config.get_mut("Pubs").unwrap().append(&mut pub_names);
-                classification_config
-            }
+
+            classification_config.get_mut("Pubs").unwrap().append(&mut pub_names);
+            classification_config
         },
         Err(error) => {
-            log::error!("Fatal problem encountered when loading config from file error={error}", error=error);
-            HashMap::new()
+            return Err(format!("Error when parsing json config from string error='{error}'", error=error).into());
         },
     };
 
-    if classification_config.is_empty(){
-        return Err("When parsing classification_config, found nothing.".into());
-    }
     Ok(classification_config)
 }
 
@@ -67,10 +71,10 @@ pub fn parse_transaction_date(raw_date: &String) -> Result<String,String>{
     let date_format = "%d/%m/%Y";
     let date = raw_date.to_string();
 
-    if NaiveDate::parse_from_str(&date, date_format).is_err(){
-        return Err(format!("Failed to parse transaction date=`{date}`", date=&date).into());
+    match NaiveDate::parse_from_str(&date, date_format) {
+        Ok(_) => Ok(date),
+        Err(error) => Err(format!("Failed to parse transaction date='{date}' error='{error}'", date=&date, error=&error).into())
     }
-    Ok(date)
 }
 
 
@@ -110,10 +114,12 @@ mod tests {
         let fake_read_csv: fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>> = |_in_str: &String| Ok(vec![StringRecord::from(vec!["detail about pub1", "pub1"]), StringRecord::from(vec!["detail about pub2", "pub2"])]);
 
         // run testable function
-        let result = parse_config(&config_file_content, &fake_read_csv);
+        let result: HashMap<String, Vec<String>> = parse_config(&config_file_content, &fake_read_csv).unwrap();
 
         // asserts
-        assert!(result.is_err());
+        let value_2: &Vec<String> = result.get("Pubs").unwrap();
+        assert_eq!("pub1", value_2.get(0).unwrap());
+        assert_eq!("pub2", value_2.get(1).unwrap());
     }
 
     #[test]

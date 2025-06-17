@@ -6,14 +6,27 @@ use std::fs::File;
 
 pub fn read_csv(filename: &String) -> Result<Vec<StringRecord>, Box<dyn Error>> {
     let file_path = Path::new(filename);
-    let file = File::open(file_path)?;
-    let mut rdr = Reader::from_reader(file);
-    let mut statement_lines:Vec<StringRecord> = Vec::new();
 
-    for result in rdr.records() {
-        let record: StringRecord = result.unwrap();
-        statement_lines.push(record);
+    match File::open(&file_path) {
+        Ok(file) => {
+            
+            let mut reader: Reader<File> = Reader::from_reader(file);
+            let mut statement_lines: Vec<StringRecord> = Vec::new();
+
+            for result in reader.records() {
+                let record: StringRecord = match result {
+                    Ok(record) => record,
+                    Err(error) => {
+                        return Err(format!("Failed to parse string record from csv error={error}", error=error).into());
+                    }
+                };
+                statement_lines.push(record);
+            }
+
+            Ok(statement_lines)
+        }
+        Err(error) => {
+            return Err(format!("Failed to open csv file={filename} error={error}", filename=file_path.to_string_lossy(), error=error).into())
+        }
     }
-
-    Ok(statement_lines)
 }

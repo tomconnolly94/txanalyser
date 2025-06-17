@@ -7,17 +7,18 @@ use crate::parsing::starling_transaction_parser::parse_starling_string_records_t
 use crate::parsing::csv_reading::read_csv;
 
 fn handle_record_parsing(parse: &dyn Fn(&Vec<StringRecord>) -> Result<Vec<Transaction>, Box<dyn Error>>, 
-    file_transactions: Vec<StringRecord>, 
-    all_transactions: &mut Vec<Transaction>) {
+    raw_file_transactions: Vec<StringRecord>, 
+    all_transactions: &mut Vec<Transaction>) -> Result<(), Box<dyn Error>> {
 
-    match parse(&file_transactions) {
-        Ok(mut amex_transactions) => {
-            let transaction_count = amex_transactions.len();
-            all_transactions.append(&mut amex_transactions);
-            log::info!("Successfully added {transaction_count} transactions.", transaction_count=transaction_count);
+    match parse(&raw_file_transactions) {
+        Ok(mut transactions ) => {
+            let transaction_count = transactions.len();
+            all_transactions.append(&mut transactions);
+            log::info!("Successfully parsed {transaction_count} transactions.", transaction_count=transaction_count);
+            return Ok(());
         },
         Err(error) => {
-            log::error!("Error {error} when parsing string records to transactions", error=error);
+            return Err(format!("Error parsing raw data to transactions error={error}", error=error).into());
         },
     }
 }
@@ -32,22 +33,26 @@ pub fn get_transactions(statement_files: &Vec<String>) -> Result<Vec<Transaction
 
         match read_csv(&statement_file) {
             Ok(file_records) => { 
-                if statement_file.contains("amex") {
-                    handle_record_parsing(&parse_amex_string_records_to_transactions, file_records, &mut all_transactions);
+                if statement_file.to_lowercase().contains("amex") {
+                    if let Err(error) = handle_record_parsing(&parse_amex_string_records_to_transactions, file_records, &mut all_transactions) {
+                        return Err(error);
+                    }
                 }
-                else if statement_file.contains("starling") {
-                    handle_record_parsing(&parse_starling_string_records_to_transactions, file_records, &mut all_transactions);
+                else if statement_file.to_lowercase().contains("starling") {
+                    if let Err(error) = handle_record_parsing(&parse_starling_string_records_to_transactions, file_records, &mut all_transactions) {
+                        return Err(error);
+                    }
                 }
                 else{
-                    log::info!("No transaction parser found for statement_file: {:?}.", statement_file);
+                    return Err(format!("No transaction parser found for statement_file: {:?}.", statement_file).into());
                 }
 
                 log::info!("Finished reading file={filename}", filename=statement_file);
             },
             Err(error) => {
-                log::error!("Failure reading error: {:?}.", error);
-            },
-        }
+                return Err(format!("Failure when attempting to read file={filename} error={error}.", filename=statement_file, error=error).into());
+            }
+        };
     }
     Ok(all_transactions)
 }

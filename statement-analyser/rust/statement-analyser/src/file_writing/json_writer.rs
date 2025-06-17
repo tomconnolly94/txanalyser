@@ -25,7 +25,7 @@ fn merge(a: &mut Value, b: Value) {
 }
 
 
-pub fn write_output_to_json_file(filename: &str, classified_transactions: HashMap<String, Vec<Transaction>>, category_totals: HashMap<String, Decimal>) -> Result<(), Box<dyn Error>> {
+pub fn write_output_to_json_file(filename: &str, classified_transactions: HashMap<String, Vec<Transaction>>, category_totals: HashMap<String, Decimal>) -> Result<String, Box<dyn Error>> {
 
     let category_totals_json = serde_json::json!({"totals": category_totals});
     let classified_transactions_json = serde_json::json!(classified_transactions);
@@ -36,11 +36,20 @@ pub fn write_output_to_json_file(filename: &str, classified_transactions: HashMa
     let json = serde_json::to_string(&combination_hashmap).unwrap();
     let file_with_path = format!("{json_directory}/{filename}.json", json_directory=get_output_dir(), filename=filename);
 
-    // log::info!("output={}", json);
-    log::info!("Writing json to {filename}", filename=&file_with_path);
-
     // create and write json file
-    let mut file = File::create(&file_with_path).expect("Couldnt create json file");
-    file.write_all(json.as_bytes()).expect("Couldnt write to json file");
-    Ok(())
+    match File::create(&file_with_path) {
+        Ok(mut file) => {
+            match file.write_all(json.as_bytes()) {
+
+                Ok(()) => {
+                    return Ok(format!("Classified transactions written successfully file={filename}", filename=&file_with_path));
+                } Err(error) => {
+                    return Err(format!("Failed to write to the file={filename} error={error}", filename=&file_with_path, error=error).into());
+                }
+            }
+        }
+        Err(error) => {
+            return Err(format!("Failed to create file={filename} error={error}", filename=&file_with_path, error=error).into())
+        }
+    }
 }

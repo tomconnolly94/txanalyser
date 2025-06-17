@@ -10,34 +10,34 @@ pub fn parse_amex_string_records_to_transactions(string_records: &Vec<StringReco
     let mut transactions = Vec::new();
     
     for string_record in string_records {
+        let raw_tx_date = string_record[0].to_string();
+        let raw_tx_description = string_record[1].to_string();
         let raw_tx_value: String = string_record[2].to_string();
-        let tx_value_result: Result<Decimal, rust_decimal::Error> = Decimal::from_str(raw_tx_value.as_str());
-        let tx_description = string_record[1].to_string();
-
-        if let Err(_err) = tx_value_result {
-            return Err(format!("Failed to parse transaction value from transaction=`{tx_description}` value=`{raw_tx_value}`", tx_description=&tx_description, raw_tx_value=raw_tx_value).into());
-        }
-
-        let date = match parse_transaction_date(&string_record[0].to_string()){
-            Ok(date) => date,
-            Err(_err) => String::from("")
+        
+        let tx_value = match Decimal::from_str(raw_tx_value.as_str()) {
+            Ok(tx_value) => tx_value.round_dp(2),
+            Err(error) => {
+                return Err(format!("Failed to parse transaction value from transaction='{tx_description}' date={raw_tx_date} value='{raw_tx_value}' error={error}", tx_description=&raw_tx_description, raw_tx_value=raw_tx_value, error=&error).into());
+            }
         };
 
-        if date == ""{
-            return Err(format!("Failed to parse transaction date from transaction=`{tx_description}` date=`{date}`", tx_description=&tx_description, date=&date).into());
-        }
+        let tx_date = match parse_transaction_date(&raw_tx_date) {
+            Ok(tx_date) => tx_date,
+            Err(error) => {
+                return Err(format!("Failed to parse transaction date from transaction='{tx_description}' date={raw_tx_date} value='{raw_tx_value}' error={error}", tx_description=&raw_tx_description, raw_tx_value=raw_tx_value, error=&error).into());
+            }
+        };
 
         let transaction = Transaction {
-            date,
-            description: string_record[1].to_string(),
-            value: tx_value_result.unwrap().round_dp(2) // safe to unwrap because of Err check above
+            date: tx_date,
+            description: raw_tx_description,
+            value: tx_value
         };
+
         transactions.push(transaction);
     }
     Ok(transactions)
 }
-
-
 
 
 
