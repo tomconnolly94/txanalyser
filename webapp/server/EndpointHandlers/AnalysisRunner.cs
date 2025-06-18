@@ -36,7 +36,7 @@ namespace server.EndpointHandlers
             // add file paths to files
             IEnumerable<string> requestFilesWithPath = analysisRequest.InputFiles.Select(file => $"inputFiles/{file}");
             string argString = string.Join(" ", requestFilesWithPath);
-            string statementAnalyserPath = "target/release/statement-analyser";
+            string statementAnalyserPath = "target/release/statement_analyser";
 
             _logger.LogInformation($"Running: '{statementAnalyserWorkingDirectory}/{statementAnalyserPath} {argString}'");
 
