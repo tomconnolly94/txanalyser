@@ -17,7 +17,7 @@ fn classify_transaction(
                 if key == "Credit cards" {
                     return Err(format!("skipped because it looks like a credit card payment").into());
                 }
-                return Ok(key.clone());
+                return Ok(key.to_string());
             }
         }
     }
@@ -29,6 +29,14 @@ pub fn classify_transactions(
     classification_config: HashMap<String, Vec<String>>,
 ) -> Result<HashMap<String, Vec<Transaction>>, Box<dyn Error>> {
     let mut classified_transactions: HashMap<String, Vec<Transaction>> = HashMap::new();
+
+    // prep classified_transactions with categories and empty lists
+    for category in classification_config.keys() {
+        if category.to_lowercase() == "credit cards" {
+            continue;
+        }
+        classified_transactions.insert(category.to_string(), Vec::new());
+    }
 
     for transaction in transactions {
         match classify_transaction(&transaction, &classification_config) {

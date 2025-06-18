@@ -56,7 +56,7 @@ namespace server.EndpointHandlers
                 return Results.BadRequest();
 
             // load the relevant array
-            JArray selectedCategoryItems = (JArray)rawData[classificationConfigUpdateRequest.Category];
+            JArray selectedCategoryItems = (JArray)rawData![classificationConfigUpdateRequest.Category]!;
 
             // exit early if this rule already exists in the config
             if (selectedCategoryItems.Any(t => t.Value<string>() == classificationConfigUpdateRequest.ConfigRuleContent))

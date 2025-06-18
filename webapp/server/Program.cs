@@ -4,7 +4,7 @@ using server;
 
 /* ##### env/config gathering start ##### */
 
-string ENVIRONMENT = Environment.GetEnvironmentVariable("ENVIRONMENT") ?? "";
+string ENVIRONMENT = Environment.GetEnvironmentVariable("ENVIRONMENT") ?? "Development";
 string appsettingsJsonFile = ENVIRONMENT == "Production" ? "appsettings.Production.json" : "appsettings.json";
 
 var configuration = new ConfigurationBuilder()

@@ -56,14 +56,14 @@ namespace server.EndpointHandlers
             if(rawData != null && !rawData.ContainsKey(analysisDataUpdateRequest.FromCategory))
                 return Results.BadRequest();
 
-            JArray allFromCategoryItems = (JArray)rawData[analysisDataUpdateRequest.FromCategory];
-            JArray allToCategoryItems = (JArray)rawData[analysisDataUpdateRequest.ToCategory];
+            JArray allFromCategoryItems = (JArray)rawData![analysisDataUpdateRequest.FromCategory]!;
+            JArray allToCategoryItems = (JArray)rawData![analysisDataUpdateRequest.ToCategory]!;
             List<JToken> objsForMoving = [];
 
             foreach ( var item in allFromCategoryItems)
             {
                 _logger.LogInformation($"item={item}");
-                if(analysisDataUpdateRequest.TransactionDescriptions.Contains((string)item["description"]))
+                if(analysisDataUpdateRequest.TransactionDescriptions.Contains((string)item["description"]!))
                 {
                     objsForMoving.Add(item);
                     _logger.LogInformation($"selected_item={item}");

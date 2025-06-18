@@ -8,6 +8,10 @@ pub fn total_transactions(
     let mut category_totals: HashMap<String, Decimal> = HashMap::new();
 
     for (category, transactions) in classified_transactions.into_iter() {
+        if transactions.len() == 0 {
+            category_totals.insert(category.to_string(), dec!(0));
+        }
+
         for transaction in transactions {
             if transaction.value <= dec!(0.0) {
                 continue;

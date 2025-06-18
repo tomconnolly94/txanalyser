@@ -62,7 +62,7 @@ namespace server.EndpointHandlers
                 JObject totalsObj = (JObject)ExtractJToken(rawData, "totals");
                 if (!totalsObj.ContainsKey(key))
                 {
-                    _logger.LogInformation($"Internal Server Error: Cannot find {key} in the totals object, aborting request.");
+                    _logger.LogError($"500: Cannot find {key} in the totals object, aborting request.");
                     return Results.InternalServerError();
                 }
 

@@ -17,7 +17,8 @@
   "Transport": [
     "TFL",
     "Trainline",
-    "OYSTERCARD"
+    "OYSTERCARD",
+    "UBERTRIP"
   ],
   "Tickets": [
     "ticketmaster",
@@ -116,12 +117,16 @@
     "smarty",
     "octopus energy"
   ],
+  "DIY": [
+    "The Trade Hub"
+  ],
+  "Sports": [
+    "DECATHLON UK LIMITED"
+  ],
   "Online transactions": [
-    "Tesco",
-    "Ebay",
+    "Etsy",
     "Amazon",
-    "Paypal",
-    "Amazon"
+    "ebay"
   ],
   "Pubs": [
     " pub ",
