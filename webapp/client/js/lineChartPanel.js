@@ -228,8 +228,6 @@ new Vue({
 			}
 
 			// remove any categories where all the values are 0
-
-
 			for (let [category, totals] of Object.entries(categoryLists)) {
 				if (totals.every((val, i, arr) => val == 0)) {
 					delete categoryLists[category];
