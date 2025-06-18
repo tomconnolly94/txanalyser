@@ -1,18 +1,13 @@
 use chrono::Utc;
 use env_logger::Builder;
 use log::LevelFilter;
+use statement_analyser_lib::controllers::program_controller::execute_program;
+use std::env;
 use std::io::Write;
 use std::{
     error::Error,
     fs::{self, File},
 };
-mod controllers;
-mod file_writing;
-mod parsing;
-mod structs;
-mod transaction_classification;
-use controllers::program_controller::execute_program;
-use std::env;
 
 fn config_logging() {
     let mut builder = Builder::new();

@@ -1,0 +1,22 @@
+
+running 9 tests
+test controllers::date_extraction_controller::tests::test_extract_earliest_and_latest_dates_from_transactions_success ... ignored
+test controllers::date_extraction_controller::tests::test_extract_earliest_and_latest_dates_from_transactions_unparsable_date ... ignored
+test parsing::amex_transaction_parser::tests::test_parse_amex_string_records_to_transactions_invalid_record ... ignored
+test parsing::amex_transaction_parser::tests::test_parse_amex_string_records_to_transactions_valid ... ignored
+test parsing::config_parser::tests::test_parse_config_missing_pubs_field ... ignored
+test parsing::config_parser::tests::test_parse_config_read_csv_fail ... ignored
+test parsing::config_parser::tests::test_parse_config_valid ... ignored
+test parsing::starling_transaction_parser::tests::test_parse_starling_string_records_to_transactions_invalid_record ... ignored
+test parsing::starling_transaction_parser::tests::test_parse_starling_string_records_to_transactions_valid ... ignored
+
+test result: ok. 0 passed; 0 failed; 9 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+transaction_classifier                  fastest       │ slowest       │ median        │ mean          │ samples │ iters
+╰─ bench_count_classified_transactions  1.301 µs      │ 70.13 µs      │ 1.341 µs      │ 2.089 µs      │ 100     │ 100
+
