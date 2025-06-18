@@ -29,7 +29,7 @@ RUN apk update && apk add npm grpc-plugins gcc rust cargo
 # change working directory to "statement-analyser" and build program
 WORKDIR $TXANALYSER_DIR
 RUN cargo test
-RUN cargo build
+RUN cargo build --release
 
 # build frontend files
 WORKDIR $WEBAPP_CLIENT_DIR

@@ -37,7 +37,7 @@ namespace server.EndpointHandlers
             IEnumerable<string> requestFilesWithPath = analysisRequest.InputFiles.Select(file => $"inputFiles/{file}");
             string argString = string.Join(" ", requestFilesWithPath);
 
-            _logger.LogInformation($"{statementAnalyserPath}/target/debug/statement-analyser {argString}");
+            _logger.LogInformation($"{statementAnalyserPath}/target/release/statement-analyser {argString}");
 
             var proc = new Process 
             {

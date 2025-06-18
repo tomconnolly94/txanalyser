@@ -10,7 +10,7 @@ name = "statement_analyser_lib"
 path = "src/lib.rs"
 
 [[bin]]
-name = "statement_analyser_bin"
+name = "statement_analyser"
 path = "src/main.rs"
 
 [dependencies]
