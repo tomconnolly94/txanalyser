@@ -13,12 +13,12 @@ namespace server.EndpointHandlers
     {
 
         private readonly ILogger _logger;
-        private readonly string statementAnalyserPath;
+        private readonly string statementAnalyserWorkingDirectory;
 
         public AnalysisRunner(ILogger logger, IConfigurationRoot configuration)
         {
             _logger = logger;
-            statementAnalyserPath = configuration.GetValue<string>("StatementAnalyserDirectory") ?? "";
+            statementAnalyserWorkingDirectory = configuration.GetValue<string>("StatementAnalyserDirectory") ?? "";
         }
 
         public IResult TriggerAnalysisRun(HttpContext httpContext)
@@ -36,15 +36,16 @@ namespace server.EndpointHandlers
             // add file paths to files
             IEnumerable<string> requestFilesWithPath = analysisRequest.InputFiles.Select(file => $"inputFiles/{file}");
             string argString = string.Join(" ", requestFilesWithPath);
+            string statementAnalyserPath = "target/release/statement-analyser";
 
-            _logger.LogInformation($"{statementAnalyserPath}/target/release/statement-analyser {argString}");
+            _logger.LogInformation($"Running: '{statementAnalyserWorkingDirectory}/{statementAnalyserPath} {argString}'");
 
             var proc = new Process 
             {
                 StartInfo = new ProcessStartInfo
                 {
-                    WorkingDirectory = $"{statementAnalyserPath}",
-                    FileName = "target/debug/statement-analyser",
+                    WorkingDirectory = statementAnalyserWorkingDirectory,
+                    FileName = statementAnalyserPath,
                     Arguments = argString,
                     UseShellExecute = true,
                     RedirectStandardOutput = false,
