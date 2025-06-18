@@ -29,8 +29,16 @@ new Vue({
 	methods: {
 		rebuildPieChart: function()
 		{
-			let labels = this.categorisedTransactions.map((transaction) => transaction.Category);
-			let data = this.categorisedTransactions.map((transaction) => transaction.TotalValue);
+			let labels = this.categorisedTransactions
+				.filter((transaction) => transaction.TotalValue > 0)
+				.map((transaction) => transaction.Category);
+			let data = this.categorisedTransactions
+				.filter((transaction) => transaction.TotalValue > 0)
+				.map((transaction) => transaction.TotalValue);
+
+			console.log("rebuildPieChart: ");
+			console.log(this.categorisedTransactions);
+			console.log(data);
 
 			let colours = Utils.getColourList(labels.length);
 

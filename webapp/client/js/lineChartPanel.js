@@ -11,8 +11,8 @@
 var lineCharts = [];
 
 //vanilla javascript to destroy lineCharts on page close/reload
-window.addEventListener("beforeunload", function(e){
-	for(let chartIndex = 0; chartIndex < lineCharts.length; chartIndex++)
+window.addEventListener("beforeunload", function (e) {
+	for (let chartIndex = 0; chartIndex < lineCharts.length; chartIndex++)
 		lineCharts[chartIndex].destroy();
 	lineCharts = [];
 });
@@ -27,15 +27,13 @@ new Vue({
 		}
 	},
 	methods: {
-		rebuildLineChart: function(data)
-		{
+		rebuildLineChart: function (data) {
 			const labels = this.analysisListItems;
 			const categories = Object.keys(data);
 			let colours = Utils.getColourList(categories.length);
 			let datasets = [];
 
-			for(let categoryIndex = 0; categoryIndex < categories.length; categoryIndex++)
-			{
+			for (let categoryIndex = 0; categoryIndex < categories.length; categoryIndex++) {
 				let category = categories[categoryIndex];
 				let dataPointList = data[category];
 
@@ -46,20 +44,20 @@ new Vue({
 					fill: false,
 					borderColor: colours[categoryIndex],
 					tension: 0.1,
-					backgroundColor : colours[categoryIndex]
+					backgroundColor: colours[categoryIndex]
 				})
 			}
 
 			const config = {
-				type : 'line',
-				data : {
+				type: 'line',
+				data: {
 					labels: labels,
 					datasets: datasets
 				},
-				options : {
-					title : {
-						display : true,
-						text : 'Expenses categoies over time'
+				options: {
+					title: {
+						display: true,
+						text: 'Expenses categoies over time'
 					},
 					plugins: {
 						legend: {
@@ -77,17 +75,16 @@ new Vue({
 
 			console.log("labels");
 			console.log(labels);
-	
+
 			const lineChartPanel = document.getElementById('line-chart-canvas');
-	
-			for(let chartIndex = 0; chartIndex < lineCharts.length; chartIndex++)
+
+			for (let chartIndex = 0; chartIndex < lineCharts.length; chartIndex++)
 				lineCharts[chartIndex].destroy();
 
 			lineCharts = [];
 			lineCharts.push(new Chart(lineChartPanel, config));
 		},
-		getAnalysisListItems: function(successCallback, failureCallback)
-		{
+		getAnalysisListItems: function (successCallback, failureCallback) {
 			let root = protobuf.Root.fromJSON(AnalysisNameList);
 			let AnalysisNameListType = root.lookupType("communication.AnalysisNameList");
 			let vueComponent = this;
@@ -99,41 +96,39 @@ new Vue({
 					"Accept": "application/x-protobuf",
 				},
 			})
-			.then(response => response.arrayBuffer())  // Get the response as an array buffer
-			.then(responseData => {
+				.then(response => response.arrayBuffer())  // Get the response as an array buffer
+				.then(responseData => {
 
-				// Deserialize the Protobuf response
-				let responseAsUintArr = new Uint8Array(responseData);
+					// Deserialize the Protobuf response
+					let responseAsUintArr = new Uint8Array(responseData);
 
-				let errMsg = AnalysisNameListType.verify(responseAsUintArr);
-				if (errMsg)
-					throw Error(errMsg);
+					let errMsg = AnalysisNameListType.verify(responseAsUintArr);
+					if (errMsg)
+						throw Error(errMsg);
 
-				vueComponent.analysisListItems = AnalysisNameListType.decode(responseAsUintArr).analysisName
+					vueComponent.analysisListItems = AnalysisNameListType.decode(responseAsUintArr).analysisName
 
-				//sort list items
-				vueComponent.analysisListItems.sort(Utils.sortAnalysesFileNames);
-				
-				console.log(vueComponent.analysisListItems);
+					//sort list items
+					vueComponent.analysisListItems.sort(Utils.sortAnalysesFileNames);
 
-				successCallback(vueComponent.analysisListItems);
-			})
-			.catch(error => {
-				console.error('Error sending Protobuf data:', error);
-				failureCallback();
-			});
+					console.log(vueComponent.analysisListItems);
+
+					successCallback(vueComponent.analysisListItems);
+				})
+				.catch(error => {
+					console.error('Error sending Protobuf data:', error);
+					failureCallback();
+				});
 		},
-		populateAnalysesData: function()
-		{
+		populateAnalysesData: function () {
 			let vueComponent = this;
-			this.getAnalysisListItems(function(analysesNames){
+			this.getAnalysisListItems(function (analysesNames) {
 				let requests = [];
 				let root = protobuf.Root.fromJSON(AnalysisData);
 				let AnalysisDataType = root.lookupType("communication.AnalysisData");
 
-				for(let analysesName of analysesNames)
-				{
-					requests.push(new Promise(function(resolve, reject) {
+				for (let analysesName of analysesNames) {
+					requests.push(new Promise(function (resolve, reject) {
 
 						// Send the Protobuf data in a POST request
 						fetch(`/api/analysis-data/${analysesName}`, {
@@ -144,30 +139,30 @@ new Vue({
 							},
 							// body: buffer  // Send the binary Protobuf data
 						})
-						.then(response => response.arrayBuffer())  // Get the response as an array buffer
-						.then(responseData => {
+							.then(response => response.arrayBuffer())  // Get the response as an array buffer
+							.then(responseData => {
 
-							// Deserialize the Protobuf response
-							let responseAsUintArr = new Uint8Array(responseData);
+								// Deserialize the Protobuf response
+								let responseAsUintArr = new Uint8Array(responseData);
 
-							let errMsg = AnalysisDataType.verify(responseAsUintArr);
-							if (errMsg)
-								throw Error(errMsg);
+								let errMsg = AnalysisDataType.verify(responseAsUintArr);
+								if (errMsg)
+									throw Error(errMsg);
 
-							let analysisData = AnalysisDataType.decode(responseAsUintArr);
+								let analysisData = AnalysisDataType.decode(responseAsUintArr);
 
-							let analysesData = {
-								"CategorisedTransactions": analysisData.CategorisedTransactions,
-								"analysisDataFileName": analysesName
-							}
+								let analysesData = {
+									"CategorisedTransactions": analysisData.CategorisedTransactions,
+									"analysisDataFileName": analysesName
+								}
 
-							console.log(analysesData);
-							resolve(analysesData);
-						})
-						.catch(error => {
-							console.error('Error sending Protobuf data:', error);
-							reject();
-						});						
+								console.log(analysesData);
+								resolve(analysesData);
+							})
+							.catch(error => {
+								console.error('Error sending Protobuf data:', error);
+								reject();
+							});
 					}));
 				}
 
@@ -181,43 +176,67 @@ new Vue({
 				});
 			});
 		},
-		formatAnalysesData: function(analysisData){
+		formatAnalysesData: function (analysisData) {
 			let categoryLists = {};
-			let analysisNames = []
+			let analysisNames = [];
 
-			for(let analysisIndex = 0; analysisIndex < analysisData.length; analysisIndex++)
-			{
+			// collect a master list of categories
+			let allCategories = [];
+			console.log("analysisData: ", analysisData);
+			for (let analysisIndex = 0; analysisIndex < analysisData.length; analysisIndex++) {
+
 				let analysis = analysisData[analysisIndex];
-				analysisNames.push(analysis.analysisDataFileName);
 				let categorisedTransactions = analysis.CategorisedTransactions;
+				for (let categoryDataIndex = 0; categoryDataIndex < categorisedTransactions.length; categoryDataIndex++) {
 
-				for(let categoryDataIndex = 0; categoryDataIndex < categorisedTransactions.length; categoryDataIndex++)
-				{
 					let categoryData = categorisedTransactions[categoryDataIndex];
-					if (!(categoryData.Category in categoryLists))
-						categoryLists[categoryData.Category] = []
-
-					categoryLists[categoryData.Category].push(categoryData.TotalValue);
+					if (allCategories.includes(categoryData.Category)) continue;
+					allCategories.push(categoryData.Category);
 				}
 			}
 
+			// prepopulate categoryLists
+			allCategories.forEach(function (category) {
+				categoryLists[category] = [];
+			});
 
-			// pad categoryLists to make sure they all have the same number of values
-			let categories = Object.keys(categoryLists);
-			for(let categoryIndex = 0; categoryIndex < categories.length; categoryIndex++)
-			{
-				let categoryName = categories[categoryIndex];
-				if(categoryLists[categoryName].length >= analysisData.length)
-					continue;
+			// now loop the analyses again and collect the transaction totals
+			for (let analysisIndex = 0; analysisIndex < analysisData.length; analysisIndex++) {
+				let analysis = analysisData[analysisIndex];
+				analysisNames.push(analysis.analysisDataFileName);
 
-				let padLength = analysisData.length - categoryLists[categoryName].length;
-				let padArray = new Array(padLength).fill(0);
+				for (let searchCategoryIndex = 0; searchCategoryIndex < allCategories.length; searchCategoryIndex++) {
+					let searchCategory = allCategories[searchCategoryIndex];
+					let categorisedTransactions = analysis.CategorisedTransactions;
+					let searchCategoryFound = false;
 
-				categoryLists[categoryName].push.apply(categoryLists[categoryName], padArray);
+					for (let categoryDataIndex = 0; categoryDataIndex < categorisedTransactions.length; categoryDataIndex++) {
+
+						let categoryData = categorisedTransactions[categoryDataIndex];
+
+						if (searchCategory == categoryData.Category) {
+							categoryLists[categoryData.Category].push(categoryData.TotalValue);
+							searchCategoryFound = true;
+							break;
+						}
+					}
+					if (!searchCategoryFound) {
+						// didnt find searchCategory in this analysis, add placeholder
+						categoryLists[searchCategory].push(0);
+					}
+				}
 			}
 
-			console.log(analysisNames);
-			console.log(categoryLists);
+			// remove any categories where all the values are 0
+
+
+			for (let [category, totals] of Object.entries(categoryLists)) {
+				if (totals.every((val, i, arr) => val == 0)) {
+					delete categoryLists[category];
+				}
+			}
+
+			console.log("categoryLists:", categoryLists);
 			return categoryLists;
 		}
 	},
