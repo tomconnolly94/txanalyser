@@ -33,7 +33,10 @@ fn generate_file_name(statement_filenames: &Vec<String>, earliest_date: &String,
     )
 }
 
-pub fn execute_program(statement_filenames: Vec<String>) -> Result<String, Box<dyn Error>> {
+pub fn execute_program(mut statement_filenames: Vec<String>) -> Result<String, Box<dyn Error>> {
+    // sort statement_filenames so the order of treatement is consistent, especially important for the json filename
+    statement_filenames.sort();
+
     let transactions: Vec<Transaction> = match get_transactions(&statement_filenames) {
         Ok(transactions) => transactions,
         Err(error) => {

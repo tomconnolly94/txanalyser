@@ -11,8 +11,8 @@
 var pieCharts = [];
 
 //vanilla javascript to destroy pieCharts on page close/reload
-window.addEventListener("beforeunload", function(e){
-	for(let chartIndex = 0; chartIndex < pieCharts.length; chartIndex++)
+window.addEventListener("beforeunload", function (e) {
+	for (let chartIndex = 0; chartIndex < pieCharts.length; chartIndex++)
 		pieCharts[chartIndex].destroy();
 	pieCharts = [];
 });
@@ -27,8 +27,7 @@ new Vue({
 		}
 	},
 	methods: {
-		rebuildPieChart: function()
-		{
+		rebuildPieChart: function () {
 			let labels = this.categorisedTransactions
 				.filter((transaction) => transaction.TotalValue > 0)
 				.map((transaction) => transaction.Category);
@@ -43,18 +42,18 @@ new Vue({
 			let colours = Utils.getColourList(labels.length);
 
 			const config = {
-				type : 'pie',
-				data : {
-					labels : labels,
-					datasets : [ {
-						backgroundColor : colours,
-						data : data
-					} ]
+				type: 'pie',
+				data: {
+					labels: labels,
+					datasets: [{
+						backgroundColor: colours,
+						data: data
+					}]
 				},
-				options : {
-					title : {
-						display : true,
-						text : 'Analysis breakdown'
+				options: {
+					title: {
+						display: true,
+						text: 'Analysis breakdown'
 					},
 					plugins: {
 						legend: {
@@ -69,16 +68,16 @@ new Vue({
 					}
 				}
 			}
-	
-			const pieChartPanel = document.getElementById('pie-chart-canvas');
-	
 
-			for(let chartIndex = 0; chartIndex < pieCharts.length; chartIndex++)
+			const pieChartPanel = document.getElementById('pie-chart-canvas');
+
+
+			for (let chartIndex = 0; chartIndex < pieCharts.length; chartIndex++)
 				pieCharts[chartIndex].destroy();
 
 			pieCharts = [];
 			pieCharts.push(new Chart(pieChartPanel, config));
-		},
+		}
 	},
 	mounted() {
 		let vueComponent = this;
