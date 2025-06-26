@@ -23,7 +23,8 @@ new Vue({
 	data() {
 		return {
 			categorisedTransactions: [],
-			pieChartPanelVisible: false
+			pieChartPanelVisible: false,
+			allItemsHidden: false
 		}
 	},
 	methods: {
@@ -35,11 +36,8 @@ new Vue({
 				.filter((transaction) => transaction.TotalValue > 0)
 				.map((transaction) => transaction.TotalValue);
 
-			console.log("rebuildPieChart: ");
-			console.log(this.categorisedTransactions);
-			console.log(data);
-
 			let colours = Utils.getColourList(labels.length);
+			const vueComponent = this;
 
 			const config = {
 				type: 'pie',
@@ -57,17 +55,74 @@ new Vue({
 					},
 					plugins: {
 						legend: {
+							onClick: (evt, legendItem, legend) => {
+
+								if (legendItem.text == "All") {
+
+									for (let i = 0; i < legend.chart.data.datasets[0].data.length; i++) {
+
+										if (vueComponent.allItemsHidden) {
+											if (!legend.chart.getDataVisibility(i)) {
+												legend.chart.toggleDataVisibility(i);
+												legend.legendItems[i].hidden = false;
+											}
+										}
+										else {
+											if (legend.chart.getDataVisibility(i)) {
+												legend.chart.toggleDataVisibility(i);
+												legend.legendItems[i].hidden = true;
+											}
+										}
+									}
+									vueComponent.allItemsHidden = !vueComponent.allItemsHidden;
+									legend.chart.update();
+								}
+								else {
+									const datasets = legend.legendItems.map((dataset, index) => {
+										return dataset.text;
+									})
+									const i = datasets.indexOf(legendItem.text);
+
+									legend.chart.toggleDataVisibility(i);
+									legendItem.hidden = !legendItem.hidden;
+									let allLegendItemsHidden = legend.legendItems.slice(0, legend.legendItems.length - 1).map(legendItem => { return legendItem.hidden; }).every(legendItemHidden => legendItemHidden === true);
+									vueComponent.allItemsHidden = allLegendItemsHidden;
+
+									legend.chart.update();
+								}
+							},
 							labels: {
-								// This more specific font property overrides the global property
 								font: {
 									size: 16,
 									weight: "bolder"
+								},
+								generateLabels: (chart) => {
+									let dataLabels = []
+									for (let i = 0; i < chart.data.datasets[0].data.length; i++) {
+										const legendItemVisible = chart.legend.legendItems ? chart.legend.legendItems[i].hidden : false;
+										dataLabels.push({
+											text: chart.data.labels[i],
+											fillStyle: chart.data.datasets[0].backgroundColor[i],
+											strokeStyle: "white",
+											hidden: legendItemVisible,
+											fontColor: "#fff",
+										});
+									}
+									dataLabels.push({
+										text: "All",
+										fillStyle: "black",
+										strokeStyle: "white",
+										hidden: vueComponent.allItemsHidden,
+										fontColor: "#fff"
+									});
+									return dataLabels;
 								}
 							}
 						}
 					}
 				}
 			}
+
 
 			const pieChartPanel = document.getElementById('pie-chart-canvas');
 
@@ -77,14 +132,18 @@ new Vue({
 
 			pieCharts = [];
 			pieCharts.push(new Chart(pieChartPanel, config));
-		}
+		},
+		// chartToggleAllDatasetsVisibility() {
+		// 	pieCharts[0].data.datasets.forEach(element => {
+		// 		element.hidden = !element.hidden;
+		// 	});
+		// }
 	},
 	mounted() {
-		let vueComponent = this;
+		const vueComponent = this;
 		Vue.prototype.$bus.$on(loadNewAnalysisEvent, (payload) => {
 
 			this.pieChartPanelVisible = true;
-			console.log(`On 'loadNewAnalysisEvent' received in pieChartPanel payload=`, payload);
 			//vueComponent.analysisDataFileName = payload.analysisDataFileName;
 			vueComponent.categorisedTransactions = payload.CategorisedTransactions;
 			vueComponent.rebuildPieChart();

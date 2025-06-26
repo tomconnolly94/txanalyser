@@ -16,7 +16,7 @@ new Vue({
 		}
 	},
 	methods: {
-		uploadNewStatement: function (event){
+		uploadNewStatement: function (event) {
 
 			let file = event.target.files[0];
 
@@ -25,53 +25,49 @@ new Vue({
 			if (file) {
 				var data = new FormData()
 				data.append('file', file)
-				
+
 				fetch('/api/upload-file', {
 					method: 'POST',
 					body: data
 				}).then(responseData => {
 					this.uploadedStatementList.push(file.name);
 					event.target.value = "";
-					console.info(responseData);
 				}).catch(error => {
 					console.error(error);
 				});
 			}
-			else{
-				console.log("Error, could not find a file to upload");
+			else {
+				("Error, could not find a file to upload");
 			}
 		},
-		triggerAnalysis: function (event){
+		triggerAnalysis: function (event) {
 
 			try {
 				// collate list to proto format
 				let root = protobuf.Root.fromJSON(AnalysisRequest);
 				let AnalysisRequestType = root.lookupType("communication.AnalysisRequest");
-				let vueComponent = this;
+				const vueComponent = this;
 
 				// Encode a message to an Uint8Array (browser) or Buffer (node)
-        		var analysisRequest = AnalysisRequestType.create({ InputFiles: this.uploadedStatementList }); // or use .fromObject if conversion is necessary
+				var analysisRequest = AnalysisRequestType.create({ InputFiles: this.uploadedStatementList }); // or use .fromObject if conversion is necessary
 				var encodedAnalysisRequest = AnalysisRequestType.encode(analysisRequest).finish();
-				// ... do something with buffer
-				console.log(`encodedAnalysisRequest: ${encodedAnalysisRequest}`);
 
 				// attach proto object to http req and send 
 				fetch(`/api/trigger-analysis?${encodedAnalysisRequest}`, {
 					method: 'GET'
-				}).then(function(response){
-					console.log(response);
+				}).then(function (response) {
 					vueComponent.clearUploadStatementList();
 
 					Vue.prototype.$bus.$emit(reloadAnalysisListEvent);
-				}).catch(function(error){
-					console.log(error);
+				}).catch(function (error) {
+					console.error(error);
 				});
 			} catch (error) {
 				console.error(error);
 			} finally {
 			}
 		},
-		clearUploadStatementList: function(){
+		clearUploadStatementList: function () {
 			this.uploadedStatementList = [];
 		}
 	}

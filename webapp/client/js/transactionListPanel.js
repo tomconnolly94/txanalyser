@@ -26,9 +26,9 @@ new Vue({
 		}
 	},
 	mounted() {
-		let vueComponent = this;
+		const vueComponent = this;
 		Vue.prototype.$bus.$on(loadNewAnalysisEvent, (payload) => {
-			console.log(`On 'loadNewAnalysisEvent' triggered payload=`, payload);
+			(`On 'loadNewAnalysisEvent' triggered payload=`, payload);
 			vueComponent.allTransactionList = payload.CategorisedTransactions;
 			vueComponent.analysisDataFileName = payload.analysisDataFileName;
 			vueComponent.selectNewTransactionCategory();
@@ -36,14 +36,10 @@ new Vue({
 		});
 	},
 	methods: {
-		selectNewTransactionCategory: function ()
-		{
+		selectNewTransactionCategory: function () {
 			this.selectedCategoryTransactionsTotal = 0;
-			// console.log(element.Category);
 			this.allTransactionList.every(element => {
-				console.log(element.Category);
-				if(element.Category == this.selectedTransactionCategory)
-				{
+				if (element.Category == this.selectedTransactionCategory) {
 					this.selectedCategoryTransactionList = element.Transactions;
 					// total transaction values into this.selectedCategoryTransactionsTotal
 					this.selectedCategoryTransactionList.every(element => {
@@ -57,33 +53,30 @@ new Vue({
 			});
 			this.selectedCategoryTransactionsTotal = this.selectedCategoryTransactionsTotal.toFixed(2);
 		},
-		sendUpdateAnalysisRequest: function ()
-		{
+		sendUpdateAnalysisRequest: function () {
 			let root = protobuf.Root.fromJSON(AnalysisDataUpdateRequest);
 
 			let ClassificationConfigUpdateRequestType = root.lookupType("communication.AnalysisDataUpdateRequest");
-	
-			console.log(this.selectedTransactionList)
+
+			(this.selectedTransactionList)
 
 			let payload = {
 				FromCategory: this.selectedTransactionCategory,
 				ToCategory: this.destinationTransactionCategory,
 				TransactionDescriptions: this.selectedTransactionList
 			};
-	
+
 			// Verify the payload if necessary (i.e. when possibly incomplete or invalid)
 			let errMsg = ClassificationConfigUpdateRequestType.verify(payload);
 			if (errMsg)
-			    throw Error(errMsg);
-	
+				throw Error(errMsg);
+
 			// Create a new message
 			let message = ClassificationConfigUpdateRequestType.create(payload); // or use .fromObject if conversion is necessary
-			console.log(`message: ${message}`);
-	
+
 			// Encode a message to an Uint8Array (browser) or Buffer (node)
 			let buffer = ClassificationConfigUpdateRequestType.encode(message).finish();
 			// ... do something with buffer
-			console.log(`buffer: ${buffer}`);
 
 			// Send the Protobuf data in a POST request
 			fetch(`/api/analysis-data/${this.analysisDataFileName}`, {
@@ -94,29 +87,22 @@ new Vue({
 				},
 				body: buffer  // Send the binary Protobuf data
 			})
-			.then(responseData => {
-				console.log('responseData:', responseData);
-				console.log('Triggered event: ', reloadAnalysisEvent);
-				Vue.prototype.$bus.$emit(reloadAnalysisEvent);
-			})
-			.catch(error => {
-				console.error('Error sending Protobuf data:', error);
-			})
-			.finally(() => {
-				this.selectedTransactionList = [];
-			});
+				.then(responseData => {
+					Vue.prototype.$bus.$emit(reloadAnalysisEvent);
+				})
+				.catch(error => {
+					console.error('Error sending Protobuf data:', error);
+				})
+				.finally(() => {
+					this.selectedTransactionList = [];
+				});
 		},
-		onCheckBoxSelected: function (event)
-		{
-			console.log(event);
-			console.log("onCheckBoxChanged");
+		onCheckBoxSelected: function (event) {
 			this.newConfigRuleValue = event.originalTarget.value;
 			this.newConfigRuleAdditionResponseMessage = "";
-			console.log(this.newConfigRuleValue);
 		},
-		addNewConfigRule: function () 
-		{
-			let vueComponent = this;
+		addNewConfigRule: function () {
+			const vueComponent = this;
 			let root = protobuf.Root.fromJSON(ClassificationConfigUpdateRequest);
 			let ClassificationConfigUpdateRequestType = root.lookupType("communication.ClassificationConfigUpdateRequest");
 
@@ -124,20 +110,17 @@ new Vue({
 				Category: this.newConfigRuleCategory,
 				ConfigRuleContent: this.newConfigRuleValue
 			};
-	
+
 			// Verify the payload if necessary (i.e. when possibly incomplete or invalid)
 			let errMsg = ClassificationConfigUpdateRequestType.verify(payload);
 			if (errMsg)
-			    throw Error(errMsg);
-	
+				throw Error(errMsg);
+
 			// Create a new message
 			let message = ClassificationConfigUpdateRequestType.create(payload); // or use .fromObject if conversion is necessary
-			console.log(`message: ${message}`);
-	
+
 			// Encode a message to an Uint8Array (browser) or Buffer (node)
 			let data = ClassificationConfigUpdateRequestType.encode(message).finish();
-			// ... do something with buffer
-			console.log(`buffer: ${data}`);
 
 
 			// Send the Protobuf data in a POST request
@@ -148,19 +131,18 @@ new Vue({
 				},
 				body: data
 			})
-			.then(responseData => {
-				console.log('responseData:', responseData);
-				if(responseData.ok)
-					vueComponent.newConfigRuleAdditionResponseMessage = `New config rule: '${vueComponent.newConfigRuleValue}' added to the '${vueComponent.newConfigRuleCategory}' category`;
-				else
-					vueComponent.newConfigRuleAdditionResponseMessage = "Bad request, new config rule was not added. Check that the rule is not already in the config";
-			})
-			.catch(error => {
-				console.error('Error sending Protobuf data:', error);
-			})
-			.finally(() => {
-				this.selectedTransactionList = [];
-			});
+				.then(responseData => {
+					if (responseData.ok)
+						vueComponent.newConfigRuleAdditionResponseMessage = `New config rule: '${vueComponent.newConfigRuleValue}' added to the '${vueComponent.newConfigRuleCategory}' category`;
+					else
+						vueComponent.newConfigRuleAdditionResponseMessage = "Bad request, new config rule was not added. Check that the rule is not already in the config";
+				})
+				.catch(error => {
+					console.error('Error sending Protobuf data:', error);
+				})
+				.finally(() => {
+					this.selectedTransactionList = [];
+				});
 		}
 	}
 });

@@ -24,42 +24,40 @@ new Vue({
 		this.reloadLogFileNameList();
 	},
 	methods: {
-		reloadLogFileNameList(){
-			console.log("reloading... logFileNameList");
-			let vueComponent = this;
+		reloadLogFileNameList() {
+			("reloading... logFileNameList");
+			const vueComponent = this;
 
 			let root = protobuf.Root.fromJSON(StatementAnalyserLogFileListMessage);
 			let StatementAnalyserLogFileListMessageType = root.lookupType("communication.StatementAnalyserLogFileListMessage");
 
 			fetch(`/api/statement-analysis-log-files`, {
-                method: 'GET',
+				method: 'GET',
 				headers: {
 					"Accept": "application/x-protobuf",
 				}
-            })
-			.then(response => response.arrayBuffer())  // Get the response as an array buffer
-			.then(function(responseData){
+			})
+				.then(response => response.arrayBuffer())  // Get the response as an array buffer
+				.then(function (responseData) {
 
-				// Deserialize the Protobuf response
-				let responseAsUintArr = new Uint8Array(responseData);
+					// Deserialize the Protobuf response
+					let responseAsUintArr = new Uint8Array(responseData);
 
-				let errMsg = StatementAnalyserLogFileListMessageType.verify(responseAsUintArr);
-				if (errMsg)
-					throw Error(errMsg);
+					let errMsg = StatementAnalyserLogFileListMessageType.verify(responseAsUintArr);
+					if (errMsg)
+						throw Error(errMsg);
 
-				let logFileList = StatementAnalyserLogFileListMessageType.decode(responseAsUintArr).logFileList;
+					let logFileList = StatementAnalyserLogFileListMessageType.decode(responseAsUintArr).logFileList;
 
-				console.log(`logFileList:`, logFileList);
 
-				for(const logFileName of logFileList)
-				{
-					vueComponent.logFileNameList.push(logFileName);
-				}
-				console.log("successfully reloaded logFileNameList");
-            })
-			.catch(function(error){
-				console.log(`Failed to retrieve excludeList error: ${error}`);
-            });
+					for (const logFileName of logFileList) {
+						vueComponent.logFileNameList.push(logFileName);
+					}
+					console.debug("successfully reloaded logFileNameList");
+				})
+				.catch(function (error) {
+					console.error(`Failed to retrieve excludeList error: ${error}`);
+				});
 		}
 	}
 });

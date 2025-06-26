@@ -28,6 +28,7 @@ new Vue({
 	},
 	methods: {
 		rebuildLineChart: function (data) {
+			const vueComponent = this;
 			const labels = this.analysisListItems;
 			const categories = Object.keys(data);
 			let colours = Utils.getColourList(categories.length);
@@ -61,20 +62,72 @@ new Vue({
 					},
 					plugins: {
 						legend: {
+							onClick: (evt, legendItem, legend) => {
+
+								if (legendItem.text == "All") {
+
+									for (let i = 0; i < legend.chart.data.datasets.length; i++) {
+
+										if (vueComponent.allItemsHidden) {
+											if (!legend.chart.isDatasetVisible(i)) {
+												legend.chart.setDatasetVisibility(i, true);
+												legend.legendItems[i].hidden = false;
+											}
+										}
+										else {
+											if (legend.chart.isDatasetVisible(i)) {
+												legend.chart.setDatasetVisibility(i, false);
+												legend.legendItems[i].hidden = true;
+											}
+										}
+									}
+									vueComponent.allItemsHidden = !vueComponent.allItemsHidden;
+									legend.chart.update();
+								}
+								else {
+									const datasets = legend.legendItems.map((dataset, index) => {
+										return dataset.text;
+									})
+									const i = datasets.indexOf(legendItem.text);
+									legend.chart.setDatasetVisibility(i, !legend.chart.isDatasetVisible(i));
+									legendItem.hidden = !legendItem.hidden;
+									let allLegendItemsHidden = legend.legendItems.slice(0, legend.legendItems.length - 1).map(legendItem => { return legendItem.hidden; }).every(legendItemHidden => legendItemHidden === true);
+									vueComponent.allItemsHidden = allLegendItemsHidden;
+
+									legend.chart.update();
+								}
+							},
 							labels: {
-								// This more specific font property overrides the global property
 								font: {
 									size: 16,
 									weight: "bolder"
+								},
+								generateLabels: (chart) => {
+									let dataLabels = []
+									for (let i = 0; i < chart.data.datasets.length; i++) {
+										const legendItemVisible = chart.legend.legendItems ? chart.legend.legendItems[i].hidden : false;
+										dataLabels.push({
+											text: chart.data.datasets[i].label,
+											fillStyle: chart.data.datasets[i].backgroundColor,
+											strokeStyle: "white",
+											hidden: legendItemVisible,
+											fontColor: "#fff",
+										});
+									}
+									dataLabels.push({
+										text: "All",
+										fillStyle: "black",
+										strokeStyle: "white",
+										hidden: vueComponent.allItemsHidden,
+										fontColor: "#fff"
+									});
+									return dataLabels;
 								}
 							}
 						}
 					}
 				}
 			};
-
-			console.log("labels");
-			console.log(labels);
 
 			const lineChartPanel = document.getElementById('line-chart-canvas');
 
@@ -87,7 +140,7 @@ new Vue({
 		getAnalysisListItems: function (successCallback, failureCallback) {
 			let root = protobuf.Root.fromJSON(AnalysisNameList);
 			let AnalysisNameListType = root.lookupType("communication.AnalysisNameList");
-			let vueComponent = this;
+			const vueComponent = this;
 
 			// Send the Protobuf data in a POST request
 			fetch('/api/analysis-listing', {
@@ -110,9 +163,6 @@ new Vue({
 
 					//sort list items
 					vueComponent.analysisListItems.sort(Utils.sortAnalysesFileNames);
-
-					console.log(vueComponent.analysisListItems);
-
 					successCallback(vueComponent.analysisListItems);
 				})
 				.catch(error => {
@@ -121,7 +171,7 @@ new Vue({
 				});
 		},
 		populateAnalysesData: function () {
-			let vueComponent = this;
+			const vueComponent = this;
 			this.getAnalysisListItems(function (analysesNames) {
 				let requests = [];
 				let root = protobuf.Root.fromJSON(AnalysisData);
@@ -156,7 +206,6 @@ new Vue({
 									"analysisDataFileName": analysesName
 								}
 
-								console.log(analysesData);
 								resolve(analysesData);
 							})
 							.catch(error => {
@@ -167,12 +216,9 @@ new Vue({
 				}
 
 				Promise.all(requests).then((results) => {
-					console.log("Promise resolution success.");
-					console.log(results);
 					vueComponent.rebuildLineChart(vueComponent.formatAnalysesData(results));
 				}).catch((error) => {
-					console.log("Promise resolution failure.");
-					console.log(error);
+					console.error(error);
 				});
 			});
 		},
@@ -182,7 +228,6 @@ new Vue({
 
 			// collect a master list of categories
 			let allCategories = [];
-			console.log("analysisData: ", analysisData);
 			for (let analysisIndex = 0; analysisIndex < analysisData.length; analysisIndex++) {
 
 				let analysis = analysisData[analysisIndex];
@@ -234,7 +279,6 @@ new Vue({
 				}
 			}
 
-			console.log("categoryLists:", categoryLists);
 			return categoryLists;
 		}
 	},
