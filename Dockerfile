@@ -43,12 +43,8 @@ RUN mkdir -p $TXANALYSER_DIR/inputFiles
 WORKDIR $WEBAPP_SERVER_DIR
 RUN dotnet restore && dotnet publish -c Release -o out
 
-# run the dll
-# ENTRYPOINT ["dotnet", "bin/Release/net9.0/server.dll"]
-
 # Set the working directory to $PROJDIR
 WORKDIR $PROJDIR
-RUN ls
 
 # run entrypoint script
 CMD ["/proj-dir/entrypoint.sh"]
