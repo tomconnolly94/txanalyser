@@ -3,6 +3,22 @@ use log;
 use rust_decimal::dec;
 use std::{collections::HashMap, error::Error};
 
+// classification_config keys must be used in a specific order, Pubs for example is a very broad category
+// that produces false positives. Other more specific categories should be attempted first
+fn sort_config_keys(classification_config: &HashMap<String, Vec<String>>) -> Result<Vec<String>, Box<dyn Error>> {
+    let mut config_keys: Vec<String> = classification_config.keys().cloned().collect();
+    config_keys.sort(); // sort for a repeatable order
+
+    let index = match config_keys.iter().position(|key| key == "Pubs") {
+        None => return Err(format!("Could not find the index for the classification_config field 'Pubs'.",).into()),
+        Some(index) => index,
+    };
+    // remove the Pubs category and re-add it at the end of the list
+    config_keys.remove(index);
+    config_keys.push(String::from("Pubs"));
+    return Ok(config_keys);
+}
+
 fn classify_transaction(
     transaction: &Transaction,
     classification_config: &HashMap<String, Vec<String>>,
@@ -11,12 +27,26 @@ fn classify_transaction(
         return Err(format!("skipped because the value is less than 0").into());
     }
 
-    for (key, value) in classification_config {
+    let ordered_classification_config_keys = match sort_config_keys(classification_config) {
+        Ok(keys) => keys,
+        Err(error) => return Err(error),
+    };
+
+    for key in ordered_classification_config_keys {
+        let value = &classification_config[&key];
         for keyword in value {
             if transaction.description.to_lowercase().contains(&keyword.to_lowercase()) {
                 if key == "Credit cards" {
                     return Err(format!("skipped because it looks like a credit card payment").into());
                 }
+                log::info!(
+                    "Classified transaction: category='{category}' description='{tx_description}' value='{tx_value}' date='{date}' based on rule='{keyword}'",
+                    category = key,
+                    tx_description = transaction.description,
+                    tx_value = transaction.value,
+                    date = transaction.date,
+                    keyword = keyword
+                );
                 return Ok(key.to_string());
             }
         }

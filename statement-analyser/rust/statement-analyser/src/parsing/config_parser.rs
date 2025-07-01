@@ -1,22 +1,18 @@
+use chrono::NaiveDate;
+use csv::StringRecord;
 use std::{collections::HashMap, error::Error};
 use std::{env, fs};
 
-use chrono::NaiveDate;
-use csv::StringRecord;
-
 use crate::parsing::csv_reading::read_csv;
 
-
-fn get_config_dir() -> String{
-
-    match env::var("ANALYSIS_CONFIG_DIR"){
+fn get_config_dir() -> String {
+    match env::var("ANALYSIS_CONFIG_DIR") {
         Ok(value) => value,
-        Err(_err) => "./config".to_string() // backup output directory
+        Err(_err) => "./config".to_string(), // backup output directory
     }
 }
 
 pub fn load_config() -> Result<HashMap<String, Vec<String>>, Box<dyn Error>> {
-
     let config_directory = get_config_dir();
     let config_file = format!("{config_directory}/classification_config.json");
     let config_file_content: String = fs::read_to_string(config_file)?;
@@ -24,28 +20,44 @@ pub fn load_config() -> Result<HashMap<String, Vec<String>>, Box<dyn Error>> {
     return parse_config(&config_file_content, &read_csv);
 }
 
-
-fn parse_config(config_file_content: &String, read_csv: &dyn Fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>>) -> Result<HashMap<String, Vec<String>>, Box<dyn Error>> {
-
+fn parse_config(
+    config_file_content: &String,
+    read_csv: &dyn Fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>>,
+) -> Result<HashMap<String, Vec<String>>, Box<dyn Error>> {
     // hard coded because its not changed often and does not need to persist dynamic changes
     let pubs_file_name = "config/open_pubs.csv".to_string();
 
-    let classification_config: HashMap<String, Vec<String>> = match serde_json::from_str::<HashMap<String, Vec<String>>>(&config_file_content) {
+    let classification_config: HashMap<String, Vec<String>> = match serde_json::from_str::<HashMap<String, Vec<String>>>(
+        &config_file_content,
+    ) {
         Ok(mut classification_config) => {
-
-            if classification_config.is_empty(){
-                return Err(format!("Error, empty json parsed from string when trying to load classification_config").into());
+            if classification_config.is_empty() {
+                return Err(
+                    format!("Error, empty json parsed from string when trying to load classification_config").into(),
+                );
             }
 
             let mut pub_names: Vec<String> = match read_csv(&pubs_file_name) {
                 Ok(pubs_records) => {
                     if pubs_records.is_empty() {
-                        return Err(format!("Error when loading pub names with read_csv pub_records is empty file={pubs_file_name}", pubs_file_name=&pubs_file_name).into());
+                        return Err(format!(
+                            "Error when loading pub names with read_csv pub_records is empty file={pubs_file_name}",
+                            pubs_file_name = &pubs_file_name
+                        )
+                        .into());
                     }
-                    pubs_records.iter().map(|pub_record| pub_record[1].to_string()).collect::<Vec<String>>()
-                },
+                    pubs_records
+                        .iter()
+                        .map(|pub_record| pub_record[1].to_string())
+                        .collect::<Vec<String>>()
+                }
                 Err(error) => {
-                    return Err(format!("Error loading pub names with read_csv file={pubs_file_name} error={error}", pubs_file_name=pubs_file_name, error=error).into());
+                    return Err(format!(
+                        "Error loading pub names with read_csv file={pubs_file_name} error={error}",
+                        pubs_file_name = pubs_file_name,
+                        error = error
+                    )
+                    .into());
                 }
             };
 
@@ -56,27 +68,34 @@ fn parse_config(config_file_content: &String, read_csv: &dyn Fn(&String) -> Resu
 
             classification_config.get_mut("Pubs").unwrap().append(&mut pub_names);
             classification_config
-        },
+        }
         Err(error) => {
-            return Err(format!("Error when parsing json config from string error='{error}'", error=error).into());
-        },
+            return Err(format!(
+                "Error when parsing json config from string error='{error}'",
+                error = error
+            )
+            .into());
+        }
     };
 
     Ok(classification_config)
 }
 
-pub fn parse_transaction_date(raw_date: &String) -> Result<String,String>{
-
+pub fn parse_transaction_date(raw_date: &String) -> Result<String, String> {
     // TODO: also defined in controllers/date_extraction_controllers.rs, should this be defined somewhere global?
     let date_format = "%d/%m/%Y";
     let date = raw_date.to_string();
 
     match NaiveDate::parse_from_str(&date, date_format) {
         Ok(_) => Ok(date),
-        Err(error) => Err(format!("Failed to parse transaction date='{date}' error='{error}'", date=&date, error=&error).into())
+        Err(error) => Err(format!(
+            "Failed to parse transaction date='{date}' error='{error}'",
+            date = &date,
+            error = &error
+        )
+        .into()),
     }
 }
-
 
 /***** Unit tests *****/
 
@@ -86,11 +105,15 @@ mod tests {
 
     #[test]
     fn test_parse_config_valid() {
-        
         // define test inputs
         let config_file_content = "{\"config_group_1\": [\"val1\", \"val2\"], \"Pubs\": []}".to_string();
 
-        let fake_read_csv: fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>> = |_in_str: &String| Ok(vec![StringRecord::from(vec!["detail about pub1", "pub1"]), StringRecord::from(vec!["detail about pub2", "pub2"])]);
+        let fake_read_csv: fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>> = |_in_str: &String| {
+            Ok(vec![
+                StringRecord::from(vec!["detail about pub1", "pub1"]),
+                StringRecord::from(vec!["detail about pub2", "pub2"]),
+            ])
+        };
 
         // run testable function
         let config: HashMap<String, Vec<String>> = parse_config(&config_file_content, &fake_read_csv).unwrap();
@@ -107,11 +130,15 @@ mod tests {
 
     #[test]
     fn test_parse_config_missing_pubs_field() {
-        
         // define test inputs
         let config_file_content = "{\"config_group_1\": [\"val1\", \"val2\"]}".to_string();
 
-        let fake_read_csv: fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>> = |_in_str: &String| Ok(vec![StringRecord::from(vec!["detail about pub1", "pub1"]), StringRecord::from(vec!["detail about pub2", "pub2"])]);
+        let fake_read_csv: fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>> = |_in_str: &String| {
+            Ok(vec![
+                StringRecord::from(vec!["detail about pub1", "pub1"]),
+                StringRecord::from(vec!["detail about pub2", "pub2"]),
+            ])
+        };
 
         // run testable function
         let result: HashMap<String, Vec<String>> = parse_config(&config_file_content, &fake_read_csv).unwrap();
@@ -124,11 +151,11 @@ mod tests {
 
     #[test]
     fn test_parse_config_read_csv_fail() {
-        
         // define test inputs
         let config_file_content = "{\"config_group_1\": [\"val1\", \"val2\"]}".to_string();
 
-        let fake_read_csv: fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>> = |_in_str: &String| Err("read_csv failed.".into());
+        let fake_read_csv: fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>> =
+            |_in_str: &String| Err("read_csv failed.".into());
 
         // run testable function
         let result = parse_config(&config_file_content, &fake_read_csv);
