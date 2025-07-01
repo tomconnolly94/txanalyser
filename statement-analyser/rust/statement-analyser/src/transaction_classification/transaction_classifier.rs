@@ -70,6 +70,11 @@ pub fn classify_transactions(
         }
     }
 
+    // sort each transaction list by date
+    for (_category, transactions) in classified_transactions.iter_mut() {
+        transactions.sort();
+    }
+
     Ok(classified_transactions)
 }
 

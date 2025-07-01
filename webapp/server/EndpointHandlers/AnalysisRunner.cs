@@ -14,11 +14,13 @@ namespace server.EndpointHandlers
 
         private readonly ILogger _logger;
         private readonly string statementAnalyserWorkingDirectory;
+        private readonly string _environment;
 
         public AnalysisRunner(ILogger logger, IConfigurationRoot configuration)
         {
             _logger = logger;
             statementAnalyserWorkingDirectory = configuration.GetValue<string>("StatementAnalyserDirectory") ?? "";
+            _environment = Environment.GetEnvironmentVariable("ENVIRONMENT") ?? "Development";
         }
 
         public IResult TriggerAnalysisRun(HttpContext httpContext)
@@ -30,17 +32,18 @@ namespace server.EndpointHandlers
             // get list of byte values as strings
             List<string> queryList = [.. queryString.ToString()[1..].Split(",")];
             // parse list of bytes from list of strings 
-            byte[] newSequence = [.. queryList.Select(val => (byte) int.Parse(val))];
+            byte[] newSequence = [.. queryList.Select(val => (byte)int.Parse(val))];
             // parse AnalysisRequest from byte array
             AnalysisRequest analysisRequest = AnalysisRequest.Parser.ParseFrom(newSequence);
             // add file paths to files
             IEnumerable<string> requestFilesWithPath = analysisRequest.InputFiles.Select(file => $"inputFiles/{file}");
             string argString = string.Join(" ", requestFilesWithPath);
-            string statementAnalyserPath = "target/release/statement_analyser";
+            string target = _environment == "Production" ? "release" : "debug";
+            string statementAnalyserPath = $"target/{target}/statement_analyser";
 
             _logger.LogInformation($"Running: '{statementAnalyserWorkingDirectory}/{statementAnalyserPath} {argString}'");
 
-            var proc = new Process 
+            var proc = new Process
             {
                 StartInfo = new ProcessStartInfo
                 {
@@ -53,7 +56,7 @@ namespace server.EndpointHandlers
                 }
             };
             proc.Start();
-            
+
             _logger.LogInformation($"Request successful.");
             return Results.Ok();
         }
