@@ -7,7 +7,7 @@ use std::{collections::HashMap, error::Error};
 // that produces false positives. Other more specific categories should be attempted first
 fn sort_config_keys(classification_config: &HashMap<String, Vec<String>>) -> Result<Vec<String>, Box<dyn Error>> {
     let mut config_keys: Vec<String> = classification_config.keys().cloned().collect();
-    config_keys.sort(); // sort for a repeatable order
+    config_keys.sort(); // sort so we get a repeatable order
 
     let index = match config_keys.iter().position(|key| key == "Pubs") {
         None => return Err(format!("Could not find the index for the classification_config field 'Pubs'.",).into()),
@@ -22,18 +22,14 @@ fn sort_config_keys(classification_config: &HashMap<String, Vec<String>>) -> Res
 fn classify_transaction(
     transaction: &Transaction,
     classification_config: &HashMap<String, Vec<String>>,
+    ordered_classification_config_keys: &Vec<String>,
 ) -> Result<String, Box<dyn Error>> {
     if transaction.value <= dec!(0.0) {
         return Err(format!("skipped because the value is less than 0").into());
     }
 
-    let ordered_classification_config_keys = match sort_config_keys(classification_config) {
-        Ok(keys) => keys,
-        Err(error) => return Err(error),
-    };
-
     for key in ordered_classification_config_keys {
-        let value = &classification_config[&key];
+        let value = &classification_config[key];
         for keyword in value {
             if transaction.description.to_lowercase().contains(&keyword.to_lowercase()) {
                 if key == "Credit cards" {
@@ -68,8 +64,22 @@ pub fn classify_transactions(
         classified_transactions.insert(category.to_string(), Vec::new());
     }
 
+    let ordered_classification_config_keys = match sort_config_keys(&classification_config) {
+        Ok(keys) => keys,
+        Err(error) => return Err(error),
+    };
+
+    log::info!("ordered_classification_config_keys:");
+    for key in &ordered_classification_config_keys {
+        log::info!("CC key={key}", key = key);
+    }
+
     for transaction in transactions {
-        match classify_transaction(&transaction, &classification_config) {
+        match classify_transaction(
+            &transaction,
+            &classification_config,
+            &ordered_classification_config_keys,
+        ) {
             Ok(category) => {
                 let mut transaction_list_for_category: Vec<Transaction> =
                     match classified_transactions.remove(&category) {
