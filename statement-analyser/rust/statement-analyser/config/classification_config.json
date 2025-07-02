@@ -18,7 +18,9 @@
     "TFL",
     "Trainline",
     "OYSTERCARD",
-    "UBERTRIP"
+    "UBERTRIP",
+    "TRAINSPLIT",
+    "Human Forest"
   ],
   "Tickets": [
     "ticketmaster",
@@ -26,12 +28,14 @@
     "o2 brixton ac",
     "islington assembly hall",
     "tickets - tickets",
-    "Giganticgigantic.com"
+    "Giganticgigantic.com",
+    "Dice - DICE.FM"
   ],
   "Other": [
     "dacian barbers",
     "interest earned",
-    "one stop express"
+    "one stop express",
+    "DACIAN FOR HAIR"
   ],
   "Food delivery/fast food": [
     "just eat",
@@ -83,7 +87,8 @@
   ],
   "Travel": [
     "airbnb ",
-    "trip.com"
+    "trip.com",
+    "RYANAIR"
   ],
   "Friends/Family": [
     "faye connolly",
@@ -121,7 +126,8 @@
     "The Trade Hub"
   ],
   "Sports": [
-    "DECATHLON UK LIMITED"
+    "DECATHLON UK LIMITED",
+    "THE CHARITY BIKE SHOP"
   ],
   "Online transactions": [
     "Etsy",

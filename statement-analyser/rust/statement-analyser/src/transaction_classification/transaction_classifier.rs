@@ -31,6 +31,12 @@ fn classify_transaction(
     for key in ordered_classification_config_keys {
         let value = &classification_config[key];
         for keyword in value {
+            log::info!(
+                "Checking if txDescription={description} contains configKeyword={keyword}",
+                description = transaction.description.to_lowercase(),
+                keyword = &keyword.to_lowercase()
+            );
+
             if transaction.description.to_lowercase().contains(&keyword.to_lowercase()) {
                 if key == "Credit cards" {
                     return Err(format!("skipped because it looks like a credit card payment").into());
