@@ -31,7 +31,7 @@ fn classify_transaction(
     for key in ordered_classification_config_keys {
         let value = &classification_config[key];
         for keyword in value {
-            log::info!(
+            log::debug!(
                 "Checking if txDescription={description} contains configKeyword={keyword}",
                 description = transaction.description.to_lowercase(),
                 keyword = &keyword.to_lowercase()
