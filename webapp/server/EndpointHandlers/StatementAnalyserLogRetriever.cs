@@ -23,10 +23,12 @@ namespace server.EndpointHandlers
             _logger.LogInformation("ListLogFiles called.");
 
             string[] allfiles = Directory.GetFiles($"{_statementAnalyserLogDirectory}", "*.*", SearchOption.TopDirectoryOnly);
-            
+            Array.Sort(allfiles, new Comparison<string>((item1, item2) => item2.CompareTo(item1)));
+
             StatementAnalyserLogFileListMessage statementAnalyserLogFileListMessage = new();
 
-            foreach (var file in allfiles){
+            foreach (var file in allfiles)
+            {
                 statementAnalyserLogFileListMessage.LogFileList.Add(Path.GetFileName(file));
             }
 
