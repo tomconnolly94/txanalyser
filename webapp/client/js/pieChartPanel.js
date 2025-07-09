@@ -38,20 +38,36 @@ new Vue({
 
 			let colours = Utils.getColourList(labels.length);
 			const vueComponent = this;
+			let dataValue = {
+				labels: labels,
+				datasets: [{
+					backgroundColor: colours,
+					data: data
+				}]
+			};
 
 			const config = {
 				type: 'pie',
-				data: {
-					labels: labels,
-					datasets: [{
-						backgroundColor: colours,
-						data: data
-					}]
-				},
+				data: dataValue,
 				options: {
 					title: {
 						display: true,
 						text: 'Analysis breakdown'
+					},
+					onClick: function (event, elements) {
+						const clickedElement = elements[0];
+						if (!clickedElement)
+							return;
+						const datasetIndex = clickedElement.index;
+						const label = dataValue.labels[datasetIndex];
+
+						// Show an alert with information about the clicked segment
+						console.log(`Clicked on: ${label}`);
+						let payload = {
+							category: label
+						};
+						console.log(`On 'loadTransactionCategoryEvent' emitted`);
+						Vue.prototype.$bus.$emit(loadTransactionCategoryEvent, payload);
 					},
 					plugins: {
 						legend: {

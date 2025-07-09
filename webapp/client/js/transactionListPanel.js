@@ -28,11 +28,19 @@ new Vue({
 	mounted() {
 		const vueComponent = this;
 		Vue.prototype.$bus.$on(loadNewAnalysisEvent, (payload) => {
-			(`On 'loadNewAnalysisEvent' triggered payload=`, payload);
+			console.log(`On 'loadNewAnalysisEvent' triggered payload=`, payload);
 			vueComponent.allTransactionList = payload.CategorisedTransactions;
 			vueComponent.analysisDataFileName = payload.analysisDataFileName;
 			vueComponent.selectNewTransactionCategory();
 			vueComponent.allCategories = this.allTransactionList.map(element => element.Category);
+		});
+
+
+		Vue.prototype.$bus.$on(loadTransactionCategoryEvent, (payload) => {
+			console.log(`On 'loadTransactionCategoryEvent' triggered payload=`, payload);
+			if (!payload.category) return;
+			vueComponent.selectedTransactionCategory = payload.category;
+			vueComponent.selectNewTransactionCategory();
 		});
 	},
 	methods: {
