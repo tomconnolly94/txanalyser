@@ -1,6 +1,5 @@
 {
-    "all": [
-    ],
+    "all": [],
     "index": [
         "node_modules/protobufjs/dist/protobuf.min.js",
         "node_modules/bootstrap/dist/js/bootstrap.min.js",
@@ -14,7 +13,8 @@
         "js/uploadStatementsPanel.js",
         "js/logListPanel.js",
         "js/transactionListPanel.js",
-        "js/lineChartPanel.js"
+        "js/lineChartPanel.js",
+        "js/analysisMigrationPanel.js"
     ],
     "unused": [
         "node_modules/jquery/dist/jquery.js",

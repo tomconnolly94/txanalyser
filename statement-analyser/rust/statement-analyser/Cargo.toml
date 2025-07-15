@@ -2,6 +2,7 @@
 name = "statement-analyser"
 version = "0.1.0"
 edition = "2021"
+default-run = "statement_analyser"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
@@ -11,7 +12,11 @@ path = "src/lib.rs"
 
 [[bin]]
 name = "statement_analyser"
-path = "src/main.rs"
+path = "src/statement-analyser-main.rs"
+
+[[bin]]
+name = "analysis_migrator"
+path = "src/analysis-migrator-main.rs"
 
 [dependencies]
 csv = "1.3.1"

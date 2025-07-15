@@ -19,6 +19,7 @@ new Vue({
 		uploadNewStatement: function (event) {
 
 			let file = event.target.files[0];
+			const vueComponent = this;
 
 			// TODO: check here for duplicate file, dont upload same file twice in same analysis
 
@@ -30,7 +31,7 @@ new Vue({
 					method: 'POST',
 					body: data
 				}).then(responseData => {
-					this.uploadedStatementList.push(file.name);
+					vueComponent.uploadedStatementList.push(file.name);
 					event.target.value = "";
 				}).catch(error => {
 					console.error(error);
@@ -49,7 +50,7 @@ new Vue({
 				const vueComponent = this;
 
 				// Encode a message to an Uint8Array (browser) or Buffer (node)
-				var analysisRequest = AnalysisRequestType.create({ InputFiles: this.uploadedStatementList }); // or use .fromObject if conversion is necessary
+				var analysisRequest = AnalysisRequestType.create({ InputFiles: vueComponent.uploadedStatementList }); // or use .fromObject if conversion is necessary
 				var encodedAnalysisRequest = AnalysisRequestType.encode(analysisRequest).finish();
 
 				// attach proto object to http req and send 

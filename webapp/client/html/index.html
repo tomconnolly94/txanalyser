@@ -81,8 +81,6 @@
                                             </div>
                                         </div>
                                     </div>
-
-
                                 </div>
                             </div>
 
@@ -104,6 +102,20 @@
                                             <button type="button" class="btn btn-light" @click="triggerAnalysis"
                                                 :disabled="uploadedStatementList.length < 1">Analyse</button>
                                         </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row panel breakdown-panel">
+                                <div id="analysisMigrationPanel" class="panel row">
+                                    <h3>Analysis Migration</h3>
+                                    <div class="button-container col-sm-5">
+                                        <button type="button" class="btn btn-light" @click="triggerAnalysisMigration"
+                                            :disabled="selectedAnalysis.length < 1">Migrate selected
+                                            analysis</button>
+                                    </div>
+                                    <div class="col-sm-6" id="analysisMigrationButtonLabel">
+                                        {{ selectedAnalysis }}
                                     </div>
                                 </div>
                             </div>
