@@ -51,6 +51,7 @@ new Vue({
 
 				// Encode a message to an Uint8Array (browser) or Buffer (node)
 				var analysisRequest = AnalysisRequestType.create({ InputFiles: vueComponent.uploadedStatementList }); // or use .fromObject if conversion is necessary
+
 				var encodedAnalysisRequest = AnalysisRequestType.encode(analysisRequest).finish();
 
 				// attach proto object to http req and send 
