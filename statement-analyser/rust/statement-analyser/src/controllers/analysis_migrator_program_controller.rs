@@ -115,6 +115,11 @@ pub fn execute_program(
             }
         };
 
+    //remove deprecated "totals" field if it exists
+    if analysis_content.contains_key("totals") {
+        analysis_content.remove("totals");
+    }
+
     log::info!("all_unique_keys.len()={key_length}", key_length = all_unique_keys.len());
 
     // 4. ensure that each top level json key from stage 2 is present in analysis_for_migration_filename
