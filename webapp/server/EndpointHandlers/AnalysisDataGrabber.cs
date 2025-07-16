@@ -27,12 +27,12 @@ namespace server.EndpointHandlers
 
         private static string ExtractStringFromJToken(JToken rawData, string key)
         {
-            JToken jToken = rawData[key]?? new JObject();
+            JToken jToken = rawData[key] ?? new JObject();
             return jToken.ToString() ?? "";
         }
         private static double ExtractDoubleFromJToken(JToken rawData, string key)
         {
-            JToken jToken = rawData[key]?? new JObject();
+            JToken jToken = rawData[key] ?? new JObject();
             return (double)jToken;
         }
 
@@ -42,7 +42,7 @@ namespace server.EndpointHandlers
             string filepath = $"{_analysisOutputDirectory}/{filename}";
             JObject? rawData = Helpers.ReadJsonFromFileAsync(filepath);
 
-            if(rawData == null)
+            if (rawData == null)
             {
                 return Results.Empty;
             }
@@ -53,26 +53,19 @@ namespace server.EndpointHandlers
 
             foreach (var key in rawDataKeys)
             {
-                if( key == "totals") continue;
-                
+                if (key == "totals") continue; // 
+
                 JArray transactionList = (JArray)ExtractJToken(rawData, key);
                 AnalysisDataTransactionList analysisDataTransactionList = new();
 
                 analysisDataTransactionList.Category = (string)key;
-                JObject totalsObj = (JObject)ExtractJToken(rawData, "totals");
-                if (!totalsObj.ContainsKey(key))
-                {
-                    _logger.LogError($"500: Cannot find {key} in the totals object, aborting request.");
-                    return Results.InternalServerError();
-                }
-
 
                 foreach (var transaction in transactionList)
                 {
                     AnalysisDataTransaction analysisDataTransaction = new()
                     {
                         Date = ExtractStringFromJToken(transaction, "date"),
-                        Description = ExtractStringFromJToken(transaction,"description"),
+                        Description = ExtractStringFromJToken(transaction, "description"),
                         Value = ExtractDoubleFromJToken(transaction, "value")
                     };
                     analysisDataTransactionList.Transactions.Add(analysisDataTransaction);
@@ -80,7 +73,7 @@ namespace server.EndpointHandlers
                 }
                 analysisData.CategorisedTransactions.Add(analysisDataTransactionList);
             }
-            
+
 
             return Results.File(analysisData.ToByteArray(), "application/x-protobuf");
         }

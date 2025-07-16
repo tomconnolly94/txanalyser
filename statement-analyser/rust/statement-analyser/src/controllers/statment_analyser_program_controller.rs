@@ -1,4 +1,3 @@
-use rust_decimal::Decimal;
 use std::collections::HashMap;
 use std::error::Error;
 
@@ -8,7 +7,6 @@ use crate::parsing::date_parser::extract_earliest_and_latest_dates_from_transact
 use crate::parsing::transaction_parser::get_transactions;
 use crate::structs::transaction::Transaction;
 use crate::transaction_classification::transaction_classifier::{classify_transactions, count_classified_transactions};
-use crate::transaction_classification::transaction_totaler::total_transactions;
 
 const SUPPORTED_BANKS: [&str; 2] = ["starling", "amex"];
 
@@ -90,22 +88,11 @@ pub fn execute_program(mut statement_filenames: Vec<String>) -> Result<String, B
         }
     };
 
-    let transaction_category_totals: HashMap<String, Decimal> = match total_transactions(&classified_transactions) {
-        Ok(classified_transactions) => classified_transactions,
-        Err(error) => {
-            return Err(format!(
-                "Error during transaction_classification::transaction_totaler::total_transactions() error={error}",
-                error = error
-            )
-            .into());
-        }
-    };
-
     let filename = generate_file_name(&statement_filenames, &earliest_date, &latest_date);
     let num_classified_transactions = count_classified_transactions(&classified_transactions);
 
     // should this return anything?
-    match write_analysis_to_json_file(&filename, classified_transactions, transaction_category_totals) {
+    match write_analysis_to_json_file(&filename, classified_transactions) {
         Ok(file_write_summary) => {
             log::info!("{}", file_write_summary);
         }

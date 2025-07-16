@@ -1,4 +1,3 @@
-use rust_decimal::Decimal;
 use serde_json::Value;
 use std::{collections::HashMap, env, error::Error, fs::File, io::Write};
 
@@ -26,12 +25,9 @@ fn merge(a: &mut Value, b: Value) {
 pub fn write_analysis_to_json_file(
     filename: &str,
     classified_transactions: HashMap<String, Vec<Transaction>>,
-    category_totals: HashMap<String, Decimal>,
 ) -> Result<String, Box<dyn Error>> {
-    let category_totals_json = serde_json::json!({"totals": category_totals});
     let classified_transactions_json = serde_json::json!(classified_transactions);
     let mut combination_hashmap = serde_json::json!(null);
-    merge(&mut combination_hashmap, category_totals_json);
     merge(&mut combination_hashmap, classified_transactions_json);
 
     let json = serde_json::to_string(&combination_hashmap).unwrap();

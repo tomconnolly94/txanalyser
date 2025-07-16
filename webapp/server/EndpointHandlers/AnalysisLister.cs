@@ -22,10 +22,13 @@ namespace server.EndpointHandlers
             _logger.LogInformation("GetAllAnalysisItemNames called.");
 
             string[] allfiles = Directory.GetFiles($"{_analysisOutputDirectory}", "*.*", SearchOption.TopDirectoryOnly);
-            
-            AnalysisNameList analysisNameList = new();
 
-            foreach (var file in allfiles){
+            AnalysisNameList analysisNameList = new();
+            _logger.LogInformation($"{allfiles.Length} analysis files found.");
+            _logger.LogInformation($"_analysisOutputDirectory={_analysisOutputDirectory}.");
+
+            foreach (var file in allfiles)
+            {
                 analysisNameList.AnalysisName.Add(Path.GetFileName(file));
             }
 
