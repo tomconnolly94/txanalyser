@@ -34,6 +34,10 @@ public class RouteMapper
         {
             return new ClassificationConfigUpdater(logger, configuration).UpdateClassificationConfigAsync(context);
         });
+        webApplication.MapGet(AddApiPrefix("migrate-analysis/{filename}"), delegate (HttpContext context, string filename)
+        {
+            return new AnalysisMigrationTriggerer(logger, configuration).TriggerMigration(filename);
+        });
     }
 
     private static string AddApiPrefix(string apiSuffix)

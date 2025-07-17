@@ -1,11 +1,6 @@
 
-using System;
 using System.Diagnostics;
-using System.Linq;
-using System.Text;
 using Communication;
-using Google.Protobuf;
-using Google.Protobuf.WellKnownTypes;
 
 namespace server.EndpointHandlers
 {
