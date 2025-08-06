@@ -39,31 +39,32 @@ namespace server.EndpointHandlers
 
             // load analysis in
             string filepath = $"{_analysisOutputDirectory}/{analysisFilename}";
-            if(!File.Exists(filepath))
+            if (!File.Exists(filepath))
                 Results.BadRequest();
 
             JObject rawData;
 
-            try {
+            try
+            {
                 rawData = Helpers.ReadJsonFromFileAsync(filepath);
             }
-            catch(Exception exception)
+            catch (Exception exception)
             {
                 _logger.LogError($"exception={exception}");
                 return Results.BadRequest();
             }
             // store objects that need to be moved
-            if(rawData != null && !rawData.ContainsKey(analysisDataUpdateRequest.FromCategory))
+            if (rawData != null && !rawData.ContainsKey(analysisDataUpdateRequest.FromCategory))
                 return Results.BadRequest();
 
             JArray allFromCategoryItems = (JArray)rawData![analysisDataUpdateRequest.FromCategory]!;
             JArray allToCategoryItems = (JArray)rawData![analysisDataUpdateRequest.ToCategory]!;
             List<JToken> objsForMoving = [];
 
-            foreach ( var item in allFromCategoryItems)
+            foreach (var item in allFromCategoryItems)
             {
                 _logger.LogInformation($"item={item}");
-                if(analysisDataUpdateRequest.TransactionDescriptions.Contains((string)item["description"]!))
+                if (analysisDataUpdateRequest.TransactionDescriptions.Contains((string)item["description"]!))
                 {
                     objsForMoving.Add(item);
                     _logger.LogInformation($"selected_item={item}");
@@ -72,7 +73,7 @@ namespace server.EndpointHandlers
             _logger.LogInformation($"Length objsForMoving={objsForMoving.Count}");
 
             // add objForMoving to new category
-            foreach ( var item in objsForMoving)
+            foreach (var item in objsForMoving)
             {
                 // add to new category
                 allToCategoryItems.Add(item);
@@ -80,16 +81,23 @@ namespace server.EndpointHandlers
                 item.Remove();
             }
 
+            allToCategoryItems = new JArray(allToCategoryItems.OrderBy(obj =>
+            {
+                string[] dateSplit = ((string)obj["date"]!).Split("/");
+
+                return $"{dateSplit[2]}/{dateSplit[1]}/{dateSplit[0]}";
+            }).Reverse());
 
             // update rawData
             rawData[analysisDataUpdateRequest.FromCategory] = allFromCategoryItems;
             rawData[analysisDataUpdateRequest.ToCategory] = allToCategoryItems;
 
-            try{
+            try
+            {
                 // write to file
                 File.WriteAllText(filepath, rawData.ToString());
             }
-            catch(Exception exception)
+            catch (Exception exception)
             {
                 _logger.LogError($"exception={exception}");
                 return Results.InternalServerError();
