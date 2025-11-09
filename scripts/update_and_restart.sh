@@ -22,7 +22,7 @@ if [ $? -ne 0 ] ; then
     exit 1
 fi
 
-docker run --mount source=txanalyser-analyses-volume,target=$ANALYSIS_OUTPUT_DIR --mount source=txanalyser-logs-volume,target=/var/log/txanalyser/ -p 8082:8082 --name tx-analyser -d tx-analyser:latest --restart unless-stopped
+docker run --mount source=txanalyser-analyses-volume,target=$ANALYSIS_OUTPUT_DIR --mount source=txanalyser-logs-volume,target=/var/log/txanalyser/ -p 8082:8082 --restart always --name tx-analyser -d tx-analyser:latest
 # docker run --mount source=txanalyser-logs-volume,target=/var/log/txanalyser/ -p 8082:8082 --name tx-analyser -d tx-analyser:latest
 
 # exit if docker run fails
