@@ -12,17 +12,20 @@ new Vue({
 	el: '#analysisListPanel',
 	data() {
 		return {
-			analysisListItems: []
+			analysisListItems: [],
+			currentAnalysisId: "",
+			visibleAnalysisListItems: [],
+			invisibleAnalysisListItems: [],
 		}
 	},
 	methods: {
-		loadNewAnalysisToPieChart: function (analysisId){
-			
+		loadCurrentAnalysis: function () {
+
 			let root = protobuf.Root.fromJSON(AnalysisData);
 			let AnalysisDataType = root.lookupType("communication.AnalysisData");
 
 			// Send the Protobuf data in a POST request
-			fetch(`/api/analysis-data/${analysisId}`, {
+			fetch(`/api/analysis-data/${this.currentAnalysisId}`, {
 				method: 'Get',
 				headers: {
 					// 'Content-Type': 'application/x-protobuf',  // Indicate Protobuf content
@@ -30,35 +33,40 @@ new Vue({
 				},
 				// body: buffer  // Send the binary Protobuf data
 			})
-			.then(response => response.arrayBuffer())  // Get the response as an array buffer
-			.then(responseData => {
+				.then(response => response.arrayBuffer())  // Get the response as an array buffer
+				.then(responseData => {
 
-				// Deserialize the Protobuf response
-				let responseAsUintArr = new Uint8Array(responseData);
+					// Deserialize the Protobuf response
+					let responseAsUintArr = new Uint8Array(responseData);
 
-				let errMsg = AnalysisDataType.verify(responseAsUintArr);
-				if (errMsg)
-					throw Error(errMsg);
+					let errMsg = AnalysisDataType.verify(responseAsUintArr);
+					if (errMsg)
+						throw Error(errMsg);
 
-				let analysisData = AnalysisDataType.decode(responseAsUintArr);
+					let analysisData = AnalysisDataType.decode(responseAsUintArr);
 
-				let payload = {
-					labels: analysisData.Categories,
-					data: analysisData.Values,
-				};
+					let payload = {
+						"CategorisedTransactions": analysisData.CategorisedTransactions,
+						"analysisDataFileName": this.currentAnalysisId
+					}
 
-				console.log(payload);
-				Vue.prototype.$bus.$emit('buildPieChartWithData', payload);
-			})
-			.catch(error => {
-				console.error('Error sending Protobuf data:', error);
-			});
+					Vue.prototype.$bus.$emit(loadNewAnalysisEvent, payload);
+				})
+				.catch(error => {
+					console.error('Error sending Protobuf data:', error);
+				});
+
 
 		},
-		reloadAnalysisList: function (){
+		loadNewAnalysisToPieChart: function (analysisId) {
+			this.currentAnalysisId = analysisId;
+			this.loadCurrentAnalysis();
+
+		},
+		reloadAnalysisList: function () {
 			let root = protobuf.Root.fromJSON(AnalysisNameList);
 			let AnalysisNameListType = root.lookupType("communication.AnalysisNameList");
-			let vueComponent = this;
+			const vueComponent = this;
 
 			// Send the Protobuf data in a POST request
 			fetch('/api/analysis-listing', {
@@ -67,29 +75,41 @@ new Vue({
 					"Accept": "application/x-protobuf",
 				},
 			})
-			.then(response => response.arrayBuffer())  // Get the response as an array buffer
-			.then(responseData => {
+				.then(response => response.arrayBuffer())  // Get the response as an array buffer
+				.then(responseData => {
 
-				// Deserialize the Protobuf response
-				let responseAsUintArr = new Uint8Array(responseData);
+					// Deserialize the Protobuf response
+					let responseAsUintArr = new Uint8Array(responseData);
 
-				let errMsg = AnalysisNameListType.verify(responseAsUintArr);
-				if (errMsg)
-					throw Error(errMsg);
+					let errMsg = AnalysisNameListType.verify(responseAsUintArr);
+					if (errMsg)
+						throw Error(errMsg);
 
-				vueComponent.analysisListItems = AnalysisNameListType.decode(responseAsUintArr).analysisName;
-			})
-			.catch(error => {
-				console.error('Error sending Protobuf data:', error);
-			});
+					vueComponent.analysisListItems = AnalysisNameListType.decode(responseAsUintArr).analysisName;
+
+					//sort list items
+					vueComponent.analysisListItems.sort(Utils.sortAnalysesFileNames);
+					vueComponent.analysisListItems.reverse();
+
+					vueComponent.visibleAnalysisListItems = vueComponent.analysisListItems.slice(0, 3);
+					vueComponent.invisibleAnalysisListItems = vueComponent.analysisListItems.slice(3, vueComponent.analysisListItems.length);
+
+				})
+				.catch(error => {
+					console.error('Error sending Protobuf data:', error);
+				});
 		}
 	},
 	beforeMount() {
 		this.reloadAnalysisList();
 	},
-	mounted(){
-		Vue.prototype.$bus.$on('reloadAnalysisList', (payload) => {
-			this.reloadAnalysisList();
+	mounted() {
+		const vueComponent = this;
+		Vue.prototype.$bus.$on(reloadAnalysisListEvent, (payload) => {
+			vueComponent.reloadAnalysisList();
+		});
+		Vue.prototype.$bus.$on(reloadAnalysisEvent, () => {
+			vueComponent.loadCurrentAnalysis();
 		});
 	}
 });

@@ -2,7 +2,18 @@ syntax = "proto3";
 
 package communication;
 
+message AnalysisDataTransactionList {
+    string Category = 1;
+    float TotalValue = 2;
+    repeated AnalysisDataTransaction Transactions = 3;
+}
+
+message AnalysisDataTransaction {
+    string Date = 1;
+    string Description = 2;
+    double Value = 3;
+}
+
 message AnalysisData {
-    repeated string Categories=1;
-    repeated float Values=2;
+    repeated AnalysisDataTransactionList CategorisedTransactions = 2;
 }

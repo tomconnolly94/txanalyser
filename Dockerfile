@@ -21,6 +21,7 @@ WORKDIR $PROJDIR
 # Copy server files and project files
 COPY webapp $WEBAPP_DIR
 COPY statement-analyser/rust/statement-analyser $TXANALYSER_DIR
+COPY ./entrypoint.sh $PROJDIR
 
 # install apk dependencies
 RUN apk update && apk add npm grpc-plugins gcc rust cargo
@@ -28,7 +29,7 @@ RUN apk update && apk add npm grpc-plugins gcc rust cargo
 # change working directory to "statement-analyser" and build program
 WORKDIR $TXANALYSER_DIR
 RUN cargo test
-RUN cargo build
+RUN cargo build --release
 
 # build frontend files
 WORKDIR $WEBAPP_CLIENT_DIR
@@ -42,5 +43,8 @@ RUN mkdir -p $TXANALYSER_DIR/inputFiles
 WORKDIR $WEBAPP_SERVER_DIR
 RUN dotnet restore && dotnet publish -c Release -o out
 
-# run the dll
-ENTRYPOINT ["dotnet", "bin/Release/net9.0/server.dll"]
+# Set the working directory to $PROJDIR
+WORKDIR $PROJDIR
+
+# run entrypoint script
+CMD ["/proj-dir/entrypoint.sh"]

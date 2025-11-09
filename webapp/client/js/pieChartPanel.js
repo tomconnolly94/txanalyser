@@ -1,20 +1,20 @@
 //////////////////////////////////////////////////////////////////////
 //
-// filename: analysisListPanel.js
+// filename: pieChartPanel.js
 // author: Tom Connolly
-// description: Contains analysisListPanel controller functionality for 
+// description: Contains pieChartPanel controller functionality for 
 //                       the index.html
 //
 //////////////////////////////////////////////////////////////////////
 
 // const vars
-var charts = [];
+var pieCharts = [];
 
-//vanilla javascript to destroy charts on page close/reload
-window.addEventListener("beforeunload", function(e){
-	for(let chartIndex = 0; chartIndex < charts.length; chartIndex++)
-		charts[chartIndex].destroy();
-	charts = [];
+//vanilla javascript to destroy pieCharts on page close/reload
+window.addEventListener("beforeunload", function (e) {
+	for (let chartIndex = 0; chartIndex < pieCharts.length; chartIndex++)
+		pieCharts[chartIndex].destroy();
+	pieCharts = [];
 });
 
 
@@ -22,97 +22,146 @@ new Vue({
 	el: '#pie-chart-panel',
 	data() {
 		return {
-			labels: [],
-			data: [],
-			pieChartPanelVisible: false
+			categorisedTransactions: [],
+			pieChartPanelVisible: false,
+			allItemsHidden: false
 		}
 	},
 	methods: {
-		getColours: function(numberOfColours)
-		{
-			const CHART_COLORS = [
-				'rgb(255, 99, 132)',
-				'rgb(255, 159, 64)',
-				'rgb(255, 205, 86)',
-				'rgb(75, 192, 192)',
-				'rgb(54, 162, 235)',
-				'rgb(153, 102, 255)',
-				'rgb(201, 203, 207)'
-			];
+		rebuildPieChart: function () {
+			let labels = this.categorisedTransactions
+				.filter((transaction) => transaction.TotalValue > 0)
+				.map((transaction) => transaction.Category);
+			let data = this.categorisedTransactions
+				.filter((transaction) => transaction.TotalValue > 0)
+				.map((transaction) => transaction.TotalValue);
 
-			let firstColour = CHART_COLORS[0];
-			let coloursForReturn = [firstColour];
-			let previousColourIndex;
-
-			for (var i = 0; i < numberOfColours; i++)
-			{	
-				let colourIndex;
-				while(true)
-				{
-					colourIndex = Math.floor((Math.random() * CHART_COLORS.length));
-					if(colourIndex != previousColourIndex && colourIndex != 0)
-						break;
-				}
-				coloursForReturn.push(CHART_COLORS[colourIndex]);
-				previousColourIndex = colourIndex
-			}
-			return coloursForReturn;
-		},
-		rebuildPieChart: function()
-		{
-			if(this.labels.length != this.data.length)
-			{
-				console.log("rebuildPieChart() failed, labels.length != data.length");
-				return;
-			}
-
-			let colours = this.getColours(this.labels.length);
+			let colours = Utils.getColourList(labels.length);
+			const vueComponent = this;
+			let dataValue = {
+				labels: labels,
+				datasets: [{
+					backgroundColor: colours,
+					data: data
+				}]
+			};
 
 			const config = {
-				type : 'pie',
-				data : {
-					labels : this.labels,
-					datasets : [ {
-						backgroundColor : colours,
-						data : this.data
-					} ]
-				},
-				options : {
-					title : {
-						display : true,
-						text : 'Analysis breakdown'
+				type: 'pie',
+				data: dataValue,
+				options: {
+					title: {
+						display: true,
+						text: 'Analysis breakdown'
+					},
+					onClick: function (event, elements) {
+						const clickedElement = elements[0];
+						if (!clickedElement)
+							return;
+						const datasetIndex = clickedElement.index;
+						const label = dataValue.labels[datasetIndex];
+
+						// Show an alert with information about the clicked segment
+						console.log(`Clicked on: ${label}`);
+						let payload = {
+							category: label
+						};
+						console.log(`On 'loadTransactionCategoryEvent' emitted`);
+						Vue.prototype.$bus.$emit(loadTransactionCategoryEvent, payload);
 					},
 					plugins: {
 						legend: {
+							onClick: (evt, legendItem, legend) => {
+
+								if (legendItem.text == "All") {
+
+									for (let i = 0; i < legend.chart.data.datasets[0].data.length; i++) {
+
+										if (vueComponent.allItemsHidden) {
+											if (!legend.chart.getDataVisibility(i)) {
+												legend.chart.toggleDataVisibility(i);
+												legend.legendItems[i].hidden = false;
+											}
+										}
+										else {
+											if (legend.chart.getDataVisibility(i)) {
+												legend.chart.toggleDataVisibility(i);
+												legend.legendItems[i].hidden = true;
+											}
+										}
+									}
+									vueComponent.allItemsHidden = !vueComponent.allItemsHidden;
+									legend.chart.update();
+								}
+								else {
+									const datasets = legend.legendItems.map((dataset, index) => {
+										return dataset.text;
+									})
+									const i = datasets.indexOf(legendItem.text);
+
+									legend.chart.toggleDataVisibility(i);
+									legendItem.hidden = !legendItem.hidden;
+									let allLegendItemsHidden = legend.legendItems.slice(0, legend.legendItems.length - 1).map(legendItem => { return legendItem.hidden; }).every(legendItemHidden => legendItemHidden === true);
+									vueComponent.allItemsHidden = allLegendItemsHidden;
+
+									legend.chart.update();
+								}
+							},
 							labels: {
-								// This more specific font property overrides the global property
 								font: {
 									size: 16,
 									weight: "bolder"
+								},
+								generateLabels: (chart) => {
+									let dataLabels = []
+									for (let i = 0; i < chart.data.datasets[0].data.length; i++) {
+										const legendItemVisible = chart.legend.legendItems ? chart.legend.legendItems[i].hidden : false;
+										dataLabels.push({
+											text: chart.data.labels[i],
+											fillStyle: chart.data.datasets[0].backgroundColor[i],
+											strokeStyle: "white",
+											hidden: legendItemVisible,
+											fontColor: "#fff",
+										});
+									}
+									dataLabels.push({
+										text: "All",
+										fillStyle: "black",
+										strokeStyle: "white",
+										hidden: vueComponent.allItemsHidden,
+										fontColor: "#fff"
+									});
+									return dataLabels;
 								}
 							}
 						}
 					}
 				}
 			}
-	
+
+
 			const pieChartPanel = document.getElementById('pie-chart-canvas');
-	
 
-			for(let chartIndex = 0; chartIndex < charts.length; chartIndex++)
-				charts[chartIndex].destroy();
 
-			charts = [];
-			charts.push(new Chart(pieChartPanel, config));
+			for (let chartIndex = 0; chartIndex < pieCharts.length; chartIndex++)
+				pieCharts[chartIndex].destroy();
+
+			pieCharts = [];
+			pieCharts.push(new Chart(pieChartPanel, config));
 		},
+		// chartToggleAllDatasetsVisibility() {
+		// 	pieCharts[0].data.datasets.forEach(element => {
+		// 		element.hidden = !element.hidden;
+		// 	});
+		// }
 	},
 	mounted() {
-		let vueComponent = this;
-		Vue.prototype.$bus.$on('buildPieChartWithData', (payload) => {
+		const vueComponent = this;
+		Vue.prototype.$bus.$on(loadNewAnalysisEvent, (payload) => {
 
 			this.pieChartPanelVisible = true;
-			vueComponent.labels = payload.labels;
-			vueComponent.data = payload.data;
+			//vueComponent.analysisDataFileName = payload.analysisDataFileName;
+			vueComponent.categorisedTransactions = payload.CategorisedTransactions;
 			vueComponent.rebuildPieChart();
 		});
 	}

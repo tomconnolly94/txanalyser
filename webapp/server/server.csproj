@@ -11,11 +11,15 @@
     <PackageReference Include="Grpc.Tools" Version="2.68.1" />
     <PackageReference Include="Grpc.Core.Api" Version="2.46.6" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="7.0.19" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
     <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="4.7.1" />
     <Protobuf Include="..\proto\AnalysisNameList.proto" GrpcServices="Server" />
     <Protobuf Include="..\proto\AnalysisData.proto" GrpcServices="Server" />
+    <Protobuf Include="..\proto\AnalysisDataUpdateRequest.proto" GrpcServices="Server" />
     <Protobuf Include="..\proto\AnalysisRequest.proto" GrpcServices="Server" />
+    <Protobuf Include="..\proto\StatementAnalyserLogFileListMessage.proto" GrpcServices="Server" />
+    <Protobuf Include="..\proto\ClassificationConfigUpdateRequest.proto" GrpcServices="Server" />
 
   </ItemGroup>
 

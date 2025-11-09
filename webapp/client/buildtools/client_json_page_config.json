@@ -4,7 +4,10 @@
     "index": [
         "json/AnalysisNameList.json",
         "json/AnalysisData.json",
-        "json/AnalysisRequest.json"
+        "json/AnalysisRequest.json",
+        "json/StatementAnalyserLogFileListMessage.json",
+        "json/AnalysisDataUpdateRequest.json",
+        "json/ClassificationConfigUpdateRequest.json"
     ],
     "unused": [
     ]

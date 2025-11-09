@@ -14,47 +14,219 @@
         <div class="row" id="title-container">
             <h1> TxAnalyser Control Panel</h1>
         </div>
-        <div class="row">
-            <div class="col-lg-5">
-                <div class="row panel" style="border-style: solid;">
-                    <div id="analysisListPanel" class="panel">
-                        <h3>Analyses</h3>
-                        <ul>
-                            <li v-for="analysisListItem in analysisListItems" class="analyses-list-item">
-                                <button type="button" class="btn btn-light"
-                                    @click="loadNewAnalysisToPieChart(analysisListItem)">
-                                    {{ analysisListItem }}
-                                </button>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="row panel" style="border-style: solid;">
-                    <div id="uploadStatementsPanel" class="panel">
-                        <h3>Upload new statements</h3>
-                        <div id="uploaded-statement-list-container">
-                            <ul>
-                                <li v-for="uploadedStatement in uploadedStatementList">{{ uploadedStatement }}</li>
-                            </ul>
-                        </div>
-                        <div class="button-container row">
-                            <div class="button-container col-sm-5">
-                                <input id="fileInput" type="file" @change="uploadNewStatement($event)" />
+
+        <div>
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="nav-tab-1" data-bs-toggle="tab" data-bs-target="#tab-1-content"
+                        type="button" role="tab" aria-controls="tab-1-content" aria-selected="true">Monthly
+                        Breakdown</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="nav-tab-2" data-bs-toggle="tab" data-bs-target="#tab-2-content"
+                        type="button" role="tab" aria-controls="tab-2-content" aria-selected="false">Long term</button>
+                </li>
+            </ul>
+            <div class="tab-content" id="myTabContent">
+                <div class="tab-pane fade show active" id="tab-1-content" role="tabpanel" aria-labelledby="nav-tab-1">
+
+                    <div class="row">
+                        <div class="col-lg-5">
+                            <div class="row panel breakdown-panel">
+                                <div id="analysisListPanel" class="panel">
+                                    <h3>Analyses</h3>
+                                    <ul id="visible-analyses-list">
+                                        <li v-for="analysisListItem in visibleAnalysisListItems"
+                                            class="analyses-list-item">
+                                            <button type="button" class="btn btn-light"
+                                                @click="loadNewAnalysisToPieChart(analysisListItem)">
+                                                {{ analysisListItem }}
+                                            </button>
+                                            <svg v-show="analysisListItem == currentAnalysisId" width="30" height="30"
+                                                fill="currentColor" class="bi bi-arrow-left" viewBox="0 0 16 16">
+                                                <path fill-rule="evenodd"
+                                                    d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8" />
+                                            </svg>
+                                        </li>
+                                    </ul>
+
+                                    <div class="accordion" id="accordionExample">
+                                        <div class="accordion-item">
+                                            <h2 class="accordion-header" id="headingOne">
+                                                <button class="accordion-button collapsed" type="button"
+                                                    data-bs-toggle="collapse" data-bs-target="#collapseOne"
+                                                    aria-expanded="false" aria-controls="collapseOne">
+                                                    More Analyses
+                                                </button>
+                                            </h2>
+                                            <div id="collapseOne" class="accordion-collapse collapse"
+                                                aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                                                <div class="accordion-body">
+                                                    <ul id="accordion-analyses-list">
+                                                        <li v-for="analysisListItem in invisibleAnalysisListItems"
+                                                            class="analyses-list-item">
+                                                            <button type="button" class="btn btn-light"
+                                                                @click="loadNewAnalysisToPieChart(analysisListItem)">
+                                                                {{ analysisListItem }}
+                                                            </button>
+                                                            <svg v-show="analysisListItem == currentAnalysisId"
+                                                                width="30" height="30" fill="currentColor"
+                                                                class="bi bi-arrow-left" viewBox="0 0 16 16">
+                                                                <path fill-rule="evenodd"
+                                                                    d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8" />
+                                                            </svg>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
-                            <div class="button-container col-sm-6">
-                                <button type="button" class="btn btn-light" @click="triggerAnalysis" :disabled="uploadedStatementList.length < 1">Analyse</button>
+                            <div class="row panel breakdown-panel">
+                                <div id="uploadStatementsPanel" class="panel">
+                                    <h3>Upload new statements</h3>
+                                    <div id="uploaded-statement-list-container">
+                                        <ul>
+                                            <li v-for="uploadedStatement in uploadedStatementList">{{ uploadedStatement
+                                                }}</li>
+                                        </ul>
+                                    </div>
+                                    <div class="button-container row">
+                                        <div class="button-container col-sm-5">
+                                            <input id="fileInput" type="file" @change="uploadNewStatement($event)" />
+                                        </div>
+
+                                        <div class="button-container col-sm-6">
+                                            <button type="button" class="btn btn-light" @click="triggerAnalysis"
+                                                :disabled="uploadedStatementList.length < 1">Analyse</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row panel breakdown-panel">
+                                <div id="analysisMigrationPanel" class="panel row">
+                                    <h3>Analysis Migration</h3>
+                                    <div class="button-container col-sm-5">
+                                        <button type="button" class="btn btn-light" @click="triggerAnalysisMigration"
+                                            :disabled="selectedAnalysis.length < 1">Migrate selected
+                                            analysis</button>
+                                    </div>
+                                    <div class="col-sm-6" id="analysisMigrationButtonLabel">
+                                        {{ selectedAnalysis }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-7">
+                            <div id="pie-chart-panel" class="row panel" v-show="pieChartPanelVisible">
+                                <canvas id="pie-chart-canvas"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div id="transactionListPanel" class="container panel panel-default custom-panel">
+                            <div v-show="analysisDataFileName != ''" class="row">
+                                <div class="col-lg-8">
+                                    <h2>Transaction list:</h2>
+
+                                    <label for="categorySelectorContainer">Source Category</label><br>
+                                    <div id="categorySelectorContainer">
+                                        <select v-model="selectedTransactionCategory"
+                                            @change="selectNewTransactionCategory">
+                                            <option v-for="category in allCategories" :value="category">{{category}}
+                                            </option>
+                                        </select>
+                                    </div>
+                                    <div id="transactionListContainer">
+                                        <table>
+                                            <tr>
+                                                <th>Select</th>
+                                                <th>Description</th>
+                                                <th>Date</th>
+                                                <th>Value</th>
+                                            </tr>
+                                            <tr v-for="transaction in selectedCategoryTransactionList">
+                                                <td>
+                                                    <input :id="transaction.Description"
+                                                        :value="transaction.Description"
+                                                        v-model="selectedTransactionList" type="checkbox"
+                                                        value="{{transaction.Description}}"
+                                                        @change="onCheckBoxSelected($event)" />
+                                                </td>
+                                                <td>
+                                                    {{transaction.Description}}
+                                                </td>
+                                                <td>
+                                                    {{transaction.Date}}
+                                                </td>
+                                                <td class="table-data-value">
+                                                    £{{transaction.Value}}
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td></td>
+                                                <td><b>Total:</b></td>
+                                                <td></td>
+                                                <td class="table-data-value">
+                                                    <b>£{{selectedCategoryTransactionsTotal}}</b>
+                                                </td>
+                                            </tr>
+                                        </table>
+
+                                    </div>
+
+                                    <label for="categorySelectorContainer">Destination Category</label><br>
+                                    <div id="categorySelectorContainer">
+                                        <select v-model="destinationTransactionCategory">
+                                            <option v-for="category in allCategories" :value="category">{{category}}
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <div class="button-container col-sm-6">
+                                        <button type="button" class="btn btn-light"
+                                            @click="sendUpdateAnalysisRequest">Move transaction<p class="plural-p"
+                                                v-show="selectedTransactionList.length > 1">s</p></button>
+                                    </div>
+                                </div>
+
+                                <div class="col-lg-4" id="newConfigRuleContainer">
+                                    <label for="newConfigRuleContent">New config rule content:</label><br>
+                                    <input id="newConfigRuleContent" type="text" v-model="newConfigRuleValue" />
+
+                                    <label for="newConfigRuleCategory">New config rule category:</label><br>
+                                    <select id="newConfigRuleCategory" v-model="newConfigRuleCategory">
+                                        <option v-for="category in allCategories" :value="category">{{category}}
+                                        </option>
+                                    </select>
+                                    <div class="button-container">
+                                        <button type="button" class="btn btn-light" @click="addNewConfigRule">Add
+                                            rule</button>
+                                    </div>
+                                    <div>
+                                        <p>{{ newConfigRuleAdditionResponseMessage }}</p>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="col-lg-7">
-                <div id="pie-chart-panel" class="row panel" v-show="pieChartPanelVisible">
-                    <canvas id="pie-chart-canvas"></canvas>
+                <div class="tab-pane fade" id="tab-2-content" role="tabpanel" aria-labelledby="nav-tab-2">
+                    <div class="col-lg-12">
+                        <div id="line-chart-panel" class="row panel">
+                            <canvas id="line-chart-canvas"></canvas>
+                        </div>
+                    </div>
                 </div>
+
             </div>
         </div>
+
         <div class="row">
             <div id="logListPanel" class="container panel panel-default custom-panel">
                 <h2>Log list:</h2>

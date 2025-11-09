@@ -4,10 +4,10 @@ namespace server.EndpointHandlers
     public class StatementUploadHandler
     {
 
-        private readonly ILogger<StatementUploadHandler> _logger;
+        private readonly ILogger _logger;
         private readonly string statementAnalyserPath;
 
-        public StatementUploadHandler(ILogger<StatementUploadHandler> logger, IConfigurationRoot configuration)
+        public StatementUploadHandler(ILogger logger, IConfigurationRoot configuration)
         {
             _logger = logger;
             statementAnalyserPath = configuration.GetValue<string>("StatementAnalyserDirectory") ?? "";
@@ -36,6 +36,7 @@ namespace server.EndpointHandlers
                 }
             }
 
+            _logger.LogInformation($"Request successful.");
             return Results.Ok();
         }
     }

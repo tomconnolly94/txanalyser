@@ -1,0 +1,23 @@
+{
+  "options": {
+    "syntax": "proto3"
+  },
+  "nested": {
+    "communication": {
+      "nested": {
+        "ClassificationConfigUpdateRequest": {
+          "fields": {
+            "Category": {
+              "type": "string",
+              "id": 1
+            },
+            "ConfigRuleContent": {
+              "type": "string",
+              "id": 2
+            }
+          }
+        }
+      }
+    }
+  }
+}

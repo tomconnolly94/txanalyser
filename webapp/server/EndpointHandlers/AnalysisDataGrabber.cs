@@ -2,58 +2,78 @@
 using System.Text.Json;
 using Communication;
 using Google.Protobuf;
-using Grpc.Core;
+using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Schema;
 
 namespace server.EndpointHandlers
 {
     public class AnalysisDataGrabber
     {
 
-        private readonly ILogger<AnalysisDataGrabber> _logger;
+        private readonly ILogger _logger;
         private readonly string _analysisOutputDirectory;
 
-        public AnalysisDataGrabber(ILogger<AnalysisDataGrabber> logger, IConfigurationRoot configuration)
+        public AnalysisDataGrabber(ILogger logger, IConfigurationRoot configuration)
         {
             _logger = logger;
             _analysisOutputDirectory = configuration.GetValue<string>("ANALYSIS_OUTPUT_DIR") ?? "";
         }
 
-        private Dictionary<string,float>? ReadJsonFromFileAsync(string filePath)
+        private static JToken ExtractJToken(JObject rawData, string key)
         {
-            string json = File.ReadAllTextAsync(filePath).Result;
-            try
-            {
-                return JsonSerializer.Deserialize<Dictionary<string, float>>(json);
-            }
-            catch(Exception ex)
-            {
-                _logger.LogError($"error={ex}");
-                return null;
-            }
+            return rawData[key] ?? new JObject();
+        }
+
+        private static string ExtractStringFromJToken(JToken rawData, string key)
+        {
+            JToken jToken = rawData[key] ?? new JObject();
+            return jToken.ToString() ?? "";
+        }
+        private static double ExtractDoubleFromJToken(JToken rawData, string key)
+        {
+            JToken jToken = rawData[key] ?? new JObject();
+            return (double)jToken;
         }
 
         public IResult GetAnalysisData(string filename)
         {
             _logger.LogInformation("GetAnalysisData called.");
             string filepath = $"{_analysisOutputDirectory}/{filename}";
-            Dictionary<string,float>? rawData = ReadJsonFromFileAsync(filepath);
+            JObject? rawData = Helpers.ReadJsonFromFileAsync(filepath);
 
-            if(rawData == null)
+            if (rawData == null)
             {
                 return Results.Empty;
             }
 
             AnalysisData analysisData = new();
 
-            foreach (string key in rawData.Keys)
+            IList<string> rawDataKeys = [.. rawData.Properties().Select(p => p.Name)];
+
+            foreach (var key in rawDataKeys)
             {
-                analysisData.Categories.Add(key);
+                if (key == "totals") continue; // 
+
+                JArray transactionList = (JArray)ExtractJToken(rawData, key);
+                AnalysisDataTransactionList analysisDataTransactionList = new();
+
+                analysisDataTransactionList.Category = (string)key;
+
+                foreach (var transaction in transactionList)
+                {
+                    AnalysisDataTransaction analysisDataTransaction = new()
+                    {
+                        Date = ExtractStringFromJToken(transaction, "date"),
+                        Description = ExtractStringFromJToken(transaction, "description"),
+                        Value = ExtractDoubleFromJToken(transaction, "value")
+                    };
+                    analysisDataTransactionList.Transactions.Add(analysisDataTransaction);
+                    analysisDataTransactionList.TotalValue += float.Parse(analysisDataTransaction.Value.ToString());
+                }
+                analysisData.CategorisedTransactions.Add(analysisDataTransactionList);
             }
 
-            foreach (float value in rawData.Values)
-            {
-                analysisData.Values.Add(value);
-            }
 
             return Results.File(analysisData.ToByteArray(), "application/x-protobuf");
         }

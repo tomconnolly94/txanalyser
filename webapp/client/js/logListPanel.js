@@ -1,8 +1,3 @@
-
-// requires an endpoint at /logFileNames to list each log file
-
-// requires the server to make log files available at /logs/<logFilename> 
-
 //////////////////////////////////////////////////////////////////////
 //
 // filename: logListPanel.js
@@ -29,20 +24,40 @@ new Vue({
 		this.reloadLogFileNameList();
 	},
 	methods: {
-		reloadLogFileNameList(){
-			console.log("reloading... logFileNameList");
-			this.logFileNameList = [];
-			fetch(`/api/logFileNames?${encodedAnalysisRequest}`, {
-                method: 'GET'
-            }).then(function(response){
-				for(const logFileName of response.data)
-				{
-					this.logFileNameList.push(logFileName);
+		reloadLogFileNameList() {
+			("reloading... logFileNameList");
+			const vueComponent = this;
+
+			let root = protobuf.Root.fromJSON(StatementAnalyserLogFileListMessage);
+			let StatementAnalyserLogFileListMessageType = root.lookupType("communication.StatementAnalyserLogFileListMessage");
+
+			fetch(`/api/statement-analysis-log-files`, {
+				method: 'GET',
+				headers: {
+					"Accept": "application/x-protobuf",
 				}
-				console.log("successfully reloaded logFileNameList");
-            }).catch(function(error){
-				console.log(`Failed to retrieve excludeList error: ${error}`);
-            });
+			})
+				.then(response => response.arrayBuffer())  // Get the response as an array buffer
+				.then(function (responseData) {
+
+					// Deserialize the Protobuf response
+					let responseAsUintArr = new Uint8Array(responseData);
+
+					let errMsg = StatementAnalyserLogFileListMessageType.verify(responseAsUintArr);
+					if (errMsg)
+						throw Error(errMsg);
+
+					let logFileList = StatementAnalyserLogFileListMessageType.decode(responseAsUintArr).logFileList;
+
+
+					for (const logFileName of logFileList) {
+						vueComponent.logFileNameList.push(logFileName);
+					}
+					console.debug("successfully reloaded logFileNameList");
+				})
+				.catch(function (error) {
+					console.error(`Failed to retrieve excludeList error: ${error}`);
+				});
 		}
 	}
 });

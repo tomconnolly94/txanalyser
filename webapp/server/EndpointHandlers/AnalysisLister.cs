@@ -8,26 +8,27 @@ namespace server.EndpointHandlers
     public class AnalysisLister
     {
 
-        private readonly ILogger<AnalysisLister> _logger;
+        private readonly ILogger _logger;
         private readonly string _analysisOutputDirectory;
 
-        public AnalysisLister(ILogger<AnalysisLister> logger, IConfigurationRoot configuration)
+        public AnalysisLister(ILogger logger, IConfigurationRoot configuration)
         {
             _logger = logger;
             _analysisOutputDirectory = configuration.GetValue<string>("ANALYSIS_OUTPUT_DIR") ?? "";
-            _logger.LogInformation("AnalysisLister ctor.");
-            _logger.LogInformation($"_analysisOutputDirectory: {_analysisOutputDirectory}");
         }
 
         public IResult GetAllAnalysisItemNames()
         {
             _logger.LogInformation("GetAllAnalysisItemNames called.");
 
-            string[] allfiles = Directory.GetFiles($"{_analysisOutputDirectory}", "*.*", SearchOption.AllDirectories);
-            
-            AnalysisNameList analysisNameList = new();
+            string[] allfiles = Directory.GetFiles($"{_analysisOutputDirectory}", "*.*", SearchOption.TopDirectoryOnly);
 
-            foreach (var file in allfiles){
+            AnalysisNameList analysisNameList = new();
+            _logger.LogInformation($"{allfiles.Length} analysis files found.");
+            _logger.LogInformation($"_analysisOutputDirectory={_analysisOutputDirectory}.");
+
+            foreach (var file in allfiles)
+            {
                 analysisNameList.AnalysisName.Add(Path.GetFileName(file));
             }
 

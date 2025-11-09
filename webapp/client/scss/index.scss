@@ -1,23 +1,31 @@
-
 /* general styles */
 
-p{
+p {
     margin: 0px;
     margin-top: 0px;
     margin-bottom: 0px;
 }
 
-body{
+body {
     background-color: #000;
     color: #FFF;
 }
 
-.panel{
-    padding:10px;
+.panel {
+    padding: 10px;
 }
 
-html, body {
+html,
+body {
     height: 100%;
+}
+
+.breakdown-panel {
+    border-style: solid;
+}
+
+.plural-p {
+    display: inline;
 }
 
 /* general styles */
@@ -25,10 +33,11 @@ html, body {
 
 /* title styles */
 
-#title-container h1{
+#title-container h1 {
     text-align: center;
 }
-#title-container{
+
+#title-container {
     padding: 30px;
 }
 
@@ -37,11 +46,11 @@ html, body {
 
 /* upload panel styles */
 
-.button-container{
+.button-container {
     margin: 20px;
 }
 
-.list-container{
+.list-container {
     margin: 20px;
 }
 
@@ -49,6 +58,15 @@ html, body {
 
 
 /* analyses list styles */
+
+#visible-analyses-list {
+    list-style-type: none;
+}
+
+#accordion-analyses-list {
+    list-style-type: none;
+    padding-left: 0px;
+}
 
 .analyses-list-item {
     margin: 5px 0px;
@@ -65,3 +83,38 @@ html, body {
 
 /* pie chart panel styles */
 
+
+/* transaction panel styles */
+table {
+    display: table;
+    border-collapse: separate;
+    border-spacing: 10px 0px;
+    margin: 20px 0px;
+}
+
+#newConfigRuleContent {
+    width: 100%;
+}
+
+#newConfigRuleContainer {
+    padding: 100px;
+}
+
+.table-data-value {
+    text-align: right;
+}
+
+/* transaction panel styles */
+
+
+
+/* analyses migration panel styles */
+#analysisMigrationButtonLabel {
+    margin: 20px -10px;
+}
+
+#analysisMigrationPanel {
+    padding: 25.5px 10px;
+}
+
+/* analyses migration panel styles */
