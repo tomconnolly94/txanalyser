@@ -8,7 +8,7 @@ use crate::parsing::transaction_parser::get_transactions;
 use crate::structs::transaction::Transaction;
 use crate::transaction_classification::transaction_classifier::{classify_transactions, count_classified_transactions};
 
-const SUPPORTED_BANKS: [&str; 2] = ["starling", "amex"];
+const SUPPORTED_BANKS: [&str; 4] = ["starling", "amex", "lloyds", "santander"];
 
 fn generate_file_name(statement_filenames: &Vec<String>, earliest_date: &String, latest_date: &String) -> String {
     // include bank names and dates in filename
