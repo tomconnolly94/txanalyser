@@ -103,9 +103,7 @@ mod tests {
 
     #[test]
     fn test_read_iso_txt_file() {
-        let filename = String::from(
-            "/home/tom/projects/txanalyser/statement-analyser/rust/statement-analyser/testFiles/santander.txt",
-        );
+        let filename = String::from("testFiles/santander.txt");
         let lines: Vec<Vec<String>> = read_iso_txt_file(&filename).unwrap();
 
         assert_eq!(String::from("From: 03/11/2025 to 08/11/2025"), lines[0][0]);
