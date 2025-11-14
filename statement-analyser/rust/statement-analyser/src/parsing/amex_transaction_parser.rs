@@ -1,19 +1,18 @@
-use std::{error::Error, str::FromStr};
-use crate::structs::transaction::Transaction;
-use csv::StringRecord;
-use rust_decimal::Decimal;
 use super::config_parser::parse_transaction_date;
+use crate::structs::transaction::Transaction;
+use rust_decimal::Decimal;
+use std::{error::Error, str::FromStr};
 
-
-pub fn parse_amex_string_records_to_transactions(string_records: &Vec<StringRecord>) -> Result<Vec<Transaction>, Box<dyn Error>> {
-
+pub fn parse_amex_string_records_to_transactions(
+    string_records: Vec<Vec<String>>,
+) -> Result<Vec<Transaction>, Box<dyn Error>> {
     let mut transactions = Vec::new();
-    
+
     for string_record in string_records {
         let raw_tx_date = string_record[0].to_string();
         let raw_tx_description = string_record[1].to_string();
         let raw_tx_value: String = string_record[2].to_string();
-        
+
         let tx_value = match Decimal::from_str(raw_tx_value.as_str()) {
             Ok(tx_value) => tx_value.round_dp(2),
             Err(error) => {
@@ -31,7 +30,7 @@ pub fn parse_amex_string_records_to_transactions(string_records: &Vec<StringReco
         let transaction = Transaction {
             date: tx_date,
             description: raw_tx_description,
-            value: tx_value
+            value: tx_value,
         };
 
         transactions.push(transaction);
@@ -39,26 +38,35 @@ pub fn parse_amex_string_records_to_transactions(string_records: &Vec<StringReco
     Ok(transactions)
 }
 
-
-
 /***** Unit tests *****/
 
 #[cfg(test)]
 mod tests {
     use super::*;
-use rust_decimal::dec;
+    use rust_decimal::dec;
 
     #[test]
     fn test_parse_amex_string_records_to_transactions_valid() {
-        
         // define test inputs
-        let mut string_records: Vec<StringRecord> = Vec::new();
-        string_records.push(StringRecord::from(vec!["10/01/2025","merchant1      location1","1.50"]));
-        string_records.push(StringRecord::from(vec!["12/01/2025","merchant2      location1","22.80"]));
-        string_records.push(StringRecord::from(vec!["15/01/2025","merchant3      location2","30.50"]));
+        let mut string_records: Vec<Vec<String>> = Vec::new();
+        string_records.push(vec![
+            String::from("10/01/2025"),
+            String::from("merchant1      location1"),
+            String::from("1.50"),
+        ]);
+        string_records.push(vec![
+            String::from("12/01/2025"),
+            String::from("merchant2      location1"),
+            String::from("22.80"),
+        ]);
+        string_records.push(vec![
+            String::from("15/01/2025"),
+            String::from("merchant3      location2"),
+            String::from("30.50"),
+        ]);
 
         // run testable function
-        let transactions: Vec<Transaction> = parse_amex_string_records_to_transactions(&string_records).unwrap();
+        let transactions: Vec<Transaction> = parse_amex_string_records_to_transactions(string_records).unwrap();
 
         // asserts
         let transaction1 = transactions.get(0).unwrap();
@@ -77,16 +85,23 @@ use rust_decimal::dec;
 
     #[test]
     fn test_parse_amex_string_records_to_transactions_invalid_record() {
-        
         // define test inputs
-        let mut string_records_1: Vec<StringRecord> = Vec::new();
-        let mut string_records_2: Vec<StringRecord> = Vec::new();
-        string_records_1.push(StringRecord::from(vec!["not-a-date","merchant1      location1","1.50"]));
-        string_records_2.push(StringRecord::from(vec!["10/01/2025","merchant2      location1","not a number"]));
+        let mut string_records_1: Vec<Vec<String>> = Vec::new();
+        let mut string_records_2: Vec<Vec<String>> = Vec::new();
+        string_records_1.push(vec![
+            String::from("not-a-date"),
+            String::from("merchant1      location1"),
+            String::from("1.50"),
+        ]);
+        string_records_2.push(vec![
+            String::from("10/01/2025"),
+            String::from("merchant2      location1"),
+            String::from("not a number"),
+        ]);
 
         // run testable function
-        let result1 = parse_amex_string_records_to_transactions(&string_records_1);
-        let result2 = parse_amex_string_records_to_transactions(&string_records_2);
+        let result1 = parse_amex_string_records_to_transactions(string_records_1);
+        let result2 = parse_amex_string_records_to_transactions(string_records_2);
 
         // asserts
         assert!(result1.is_err());

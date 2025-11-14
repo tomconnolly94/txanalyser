@@ -1,0 +1,118 @@
+From: 03/11/2025 to 08/11/2025
+							
+Account: XXXX XXXX XXXX 0939
+						
+Date: 08/11/2025
+Description: TFL TRAVEL CH (VIA APPLE PAY), ON 07-11-2025
+Amount: -12.55 	
+Balance: 79565.95 
+						
+Date: 08/11/2025
+Description: SUMUP *UBER BOAT BY T (VIA APPLE PAY), ON 07-11-2025
+Amount: -14.10 	
+Balance: 79578.50 
+						
+Date: 08/11/2025
+Description: FOREST (VIA APPLE PAY), ON 07-11-2025
+Amount: -3.32 	
+Balance: 79592.60 
+						
+Date: 07/11/2025
+Description: TFL TRAVEL CH (VIA APPLE PAY), ON 06-11-2025
+Amount: -2.10 	
+Balance: 79595.92 
+						
+Date: 07/11/2025
+Description: SAINSBURYS S/MKTS (VIA APPLE PAY), ON 06-11-2025
+Amount: -16.55 	
+Balance: 79598.02 
+						
+Date: 06/11/2025
+Description: SP SWIFTMAY (VIA APPLE PAY), ON 06-11-2025
+Amount: -39.00 	
+Balance: 79614.57 
+						
+Date: 06/11/2025
+Description: TFL TRAVEL CH (VIA APPLE PAY), ON 05-11-2025
+Amount: -6.40 	
+Balance: 79653.57 
+						
+Date: 06/11/2025
+Description: CARD PAYMENT TO AMZNMktplace*333JG9AM5   ON 05-11-2025
+Amount: -19.99 	
+Balance: 79659.97 
+						
+Date: 05/11/2025
+Description: VINTED (VIA APPLE PAY), ON 05-11-2025
+Amount: -38.20 	
+Balance: 79679.96 
+						
+Date: 05/11/2025
+Description: CARD PAYMENT TO Netflix.com   ON 05-11-2025
+Amount: -12.99 	
+Balance: 79718.16 
+						
+Date: 05/11/2025
+Description: TFL TRAVEL CH (VIA APPLE PAY), ON 04-11-2025
+Amount: -7.00 	
+Balance: 79731.15 
+						
+Date: 05/11/2025
+Description: TESCO STORES 5122 (VIA APPLE PAY), ON 04-11-2025
+Amount: -4.29 	
+Balance: 79738.15 
+						
+Date: 05/11/2025
+Description: BAXTERSTOREY (VIA APPLE PAY), ON 04-11-2025
+Amount: -1.15 	
+Balance: 79742.44 
+						
+Date: 04/11/2025
+Description: TFL TRAVEL CH (VIA APPLE PAY), ON 03-11-2025
+Amount: -8.90 	
+Balance: 79743.59 
+						
+Date: 04/11/2025
+Description: FOREST (VIA APPLE PAY), ON 03-11-2025
+Amount: -2.50 	
+Balance: 79752.49 
+						
+Date: 04/11/2025
+Description: PWC EMBANKMENT PLACE (VIA APPLE PAY), ON 03-11-2025
+Amount: -2.95 	
+Balance: 79754.99 
+						
+Date: 03/11/2025
+Description: TFL TRAVEL CH (VIA APPLE PAY), ON 02-11-2025
+Amount: -6.20 	
+Balance: 79757.94 
+						
+Date: 03/11/2025
+Description: COSTCUTTER (VIA APPLE PAY), ON 02-11-2025
+Amount: -3.89 	
+Balance: 79764.14 
+						
+Date: 03/11/2025
+Description: SUMUP *LUDO S LONDON (VIA APPLE PAY), ON 02-11-2025
+Amount: -16.00 	
+Balance: 79768.03 
+						
+Date: 03/11/2025
+Description: TESCO STORES 6020 (VIA APPLE PAY), ON 02-11-2025
+Amount: -10.75 	
+Balance: 79784.03 
+						
+Date: 03/11/2025
+Description: DIRECT DEBIT PAYMENT TO PLATINUM M/C REF 5521573045956013, MANDATE NO 0012
+Amount: -171.39 	
+Balance: 79794.78 
+						
+Date: 03/11/2025
+Description: CARD PAYMENT TO AMAZON UK* UJ1T72UO5   ON 02-11-2025
+Amount: -20.10 	
+Balance: 79966.17 
+						
+Date: 03/11/2025
+Description: STANDING ORDER VIA FASTER PAYMENT TO Oluyinka Olutol REFERENCE ISA , MANDATE NO 0032
+Amount: -200.00 	
+Balance: 79986.27 

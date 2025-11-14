@@ -1,9 +1,8 @@
 use chrono::NaiveDate;
-use csv::StringRecord;
 use std::{collections::HashMap, error::Error};
 use std::{env, fs};
 
-use crate::parsing::csv_reading::read_csv;
+use crate::parsing::file_reading::read_file;
 
 fn get_config_dir() -> String {
     match env::var("ANALYSIS_CONFIG_DIR") {
@@ -17,12 +16,12 @@ pub fn load_config() -> Result<HashMap<String, Vec<String>>, Box<dyn Error>> {
     let config_file = format!("{config_directory}/classification_config.json");
     let config_file_content: String = fs::read_to_string(config_file)?;
 
-    return parse_config(&config_file_content, &read_csv);
+    return parse_config(&config_file_content, &read_file);
 }
 
 fn parse_config(
     config_file_content: &String,
-    read_csv: &dyn Fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>>,
+    read_file: &dyn Fn(&String) -> Result<Vec<Vec<String>>, Box<dyn Error>>,
 ) -> Result<HashMap<String, Vec<String>>, Box<dyn Error>> {
     // hard coded because its not changed often and does not need to persist dynamic changes
     let pubs_file_name = "config/open_pubs.csv".to_string();
@@ -37,7 +36,7 @@ fn parse_config(
                 );
             }
 
-            let mut pub_names: Vec<String> = match read_csv(&pubs_file_name) {
+            let mut pub_names: Vec<String> = match read_file(&pubs_file_name) {
                 Ok(pubs_records) => {
                     if pubs_records.is_empty() {
                         return Err(format!(
@@ -108,10 +107,10 @@ mod tests {
         // define test inputs
         let config_file_content = "{\"config_group_1\": [\"val1\", \"val2\"], \"Pubs\": []}".to_string();
 
-        let fake_read_csv: fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>> = |_in_str: &String| {
+        let fake_read_csv: fn(&String) -> Result<Vec<Vec<String>>, Box<dyn Error>> = |_in_str: &String| {
             Ok(vec![
-                StringRecord::from(vec!["detail about pub1", "pub1"]),
-                StringRecord::from(vec!["detail about pub2", "pub2"]),
+                vec![String::from("detail about pub1"), String::from("pub1")],
+                vec![String::from("detail about pub2"), String::from("pub2")],
             ])
         };
 
@@ -133,10 +132,10 @@ mod tests {
         // define test inputs
         let config_file_content = "{\"config_group_1\": [\"val1\", \"val2\"]}".to_string();
 
-        let fake_read_csv: fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>> = |_in_str: &String| {
+        let fake_read_csv: fn(&String) -> Result<Vec<Vec<String>>, Box<dyn Error>> = |_in_str: &String| {
             Ok(vec![
-                StringRecord::from(vec!["detail about pub1", "pub1"]),
-                StringRecord::from(vec!["detail about pub2", "pub2"]),
+                vec![String::from("detail about pub1"), String::from("pub1")],
+                vec![String::from("detail about pub2"), String::from("pub2")],
             ])
         };
 
@@ -154,7 +153,7 @@ mod tests {
         // define test inputs
         let config_file_content = "{\"config_group_1\": [\"val1\", \"val2\"]}".to_string();
 
-        let fake_read_csv: fn(&String) -> Result<Vec<StringRecord>, Box<dyn Error>> =
+        let fake_read_csv: fn(&String) -> Result<Vec<Vec<String>>, Box<dyn Error>> =
             |_in_str: &String| Err("read_csv failed.".into());
 
         // run testable function
