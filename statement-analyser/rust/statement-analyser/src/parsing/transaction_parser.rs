@@ -1,19 +1,18 @@
 use crate::parsing::amex_transaction_parser::parse_amex_string_records_to_transactions;
-use crate::parsing::csv_reading::read_csv;
+use crate::parsing::file_reading::read_file;
 use crate::parsing::lloyds_transaction_parser::parse_lloyds_string_records_to_transactions;
 use crate::parsing::santander_transaction_parser::parse_santander_string_records_to_transactions;
 use crate::parsing::starling_transaction_parser::parse_starling_string_records_to_transactions;
 use crate::structs::transaction::Transaction;
-use csv::StringRecord;
 use log;
 use std::error::Error;
 
 fn handle_record_parsing(
-    parse: &dyn Fn(&Vec<StringRecord>) -> Result<Vec<Transaction>, Box<dyn Error>>,
-    raw_file_transactions: Vec<StringRecord>,
+    parse: &dyn Fn(Vec<Vec<String>>) -> Result<Vec<Transaction>, Box<dyn Error>>,
+    raw_file_transactions: Vec<Vec<String>>,
     all_transactions: &mut Vec<Transaction>,
 ) -> Result<(), Box<dyn Error>> {
-    match parse(&raw_file_transactions) {
+    match parse(raw_file_transactions) {
         Ok(mut transactions) => {
             let transaction_count = transactions.len();
             all_transactions.append(&mut transactions);
@@ -35,7 +34,7 @@ pub fn get_transactions(statement_files: &Vec<String>) -> Result<Vec<Transaction
     for statement_file in statement_files {
         log::info!("Reading {statement_file}.");
 
-        match read_csv(&statement_file) {
+        match read_file(&statement_file) {
             Ok(file_records) => {
                 if statement_file.to_lowercase().contains("amex") {
                     if let Err(error) = handle_record_parsing(

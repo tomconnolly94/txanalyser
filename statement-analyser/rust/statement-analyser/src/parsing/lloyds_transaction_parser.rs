@@ -1,15 +1,18 @@
 use super::config_parser::parse_transaction_date;
 use crate::structs::transaction::Transaction;
-use csv::StringRecord;
 use rust_decimal::Decimal;
 use std::{error::Error, str::FromStr};
 
 pub fn parse_lloyds_string_records_to_transactions(
-    string_records: &Vec<StringRecord>,
+    mut string_records: Vec<Vec<String>>,
 ) -> Result<Vec<Transaction>, Box<dyn Error>> {
     let mut transactions = Vec::new();
 
-    for string_record in string_records {
+    let string_records_length: usize = string_records.len();
+
+    // for string_record in string_records {
+    for _string_record_index in 1..string_records_length {
+        let string_record = string_records.remove(1);
         let raw_tx_date = string_record[0].to_string();
         let raw_tx_description = string_record[3].to_string();
         let raw_tx_value: String = string_record[4].to_string();
@@ -49,31 +52,38 @@ mod tests {
     #[test]
     fn test_parse_lloyds_string_records_to_transactions_valid() {
         // define test inputs
-        let mut string_records: Vec<StringRecord> = Vec::new();
-        string_records.push(StringRecord::from(vec![
-            "10/01/2025",
-            "11/01/2025",
-            "DIRECT DEBIT PAYMENT",
-            "merchant1      location1",
-            "1.50",
-        ]));
-        string_records.push(StringRecord::from(vec![
-            "12/01/2025",
-            "13/01/2025",
-            "Not Available",
-            "merchant2      location1",
-            "22.80",
-        ]));
-        string_records.push(StringRecord::from(vec![
-            "15/01/2025",
-            "16/01/2025",
-            "Not Available",
-            "merchant3      location2",
-            "30.50",
-        ]));
+        let mut string_records: Vec<Vec<String>> = Vec::new();
+        string_records.push(vec![
+            String::from("tx_date"),
+            String::from("cleared_date"),
+            String::from("type"),
+            String::from("description"),
+            String::from("amount"),
+        ]);
+        string_records.push(vec![
+            String::from("10/01/2025"),
+            String::from("11/01/2025"),
+            String::from("DIRECT DEBIT PAYMENT"),
+            String::from("merchant1      location1"),
+            String::from("1.50"),
+        ]);
+        string_records.push(vec![
+            String::from("12/01/2025"),
+            String::from("13/01/2025"),
+            String::from("Not Available"),
+            String::from("merchant2      location1"),
+            String::from("22.80"),
+        ]);
+        string_records.push(vec![
+            String::from("15/01/2025"),
+            String::from("16/01/2025"),
+            String::from("Not Available"),
+            String::from("merchant3      location2"),
+            String::from("30.50"),
+        ]);
 
         // run testable function
-        let transactions: Vec<Transaction> = parse_lloyds_string_records_to_transactions(&string_records).unwrap();
+        let transactions: Vec<Transaction> = parse_lloyds_string_records_to_transactions(string_records).unwrap();
 
         // asserts
         let transaction1 = transactions.get(0).unwrap();
@@ -93,26 +103,40 @@ mod tests {
     #[test]
     fn test_parse_lloyds_string_records_to_transactions_invalid_record() {
         // define test inputs
-        let mut string_records_1: Vec<StringRecord> = Vec::new();
-        let mut string_records_2: Vec<StringRecord> = Vec::new();
-        string_records_1.push(StringRecord::from(vec![
-            "not-a-date",
-            "13/01/2025",
-            "Not Available",
-            "merchant1      location1",
-            "1.50",
-        ]));
-        string_records_2.push(StringRecord::from(vec![
-            "10/01/2025",
-            "13/01/2025",
-            "Not Available",
-            "merchant2      location1",
-            "not a number",
-        ]));
+        let mut string_records_1: Vec<Vec<String>> = Vec::new();
+        let mut string_records_2: Vec<Vec<String>> = Vec::new();
+        string_records_1.push(vec![
+            String::from("tx_date"),
+            String::from("cleared_date"),
+            String::from("type"),
+            String::from("description"),
+            String::from("amount"),
+        ]);
+        string_records_1.push(vec![
+            String::from("not-a-date"),
+            String::from("13/01/2025"),
+            String::from("Not Available"),
+            String::from("merchant1      location1"),
+            String::from("1.50"),
+        ]);
+        string_records_2.push(vec![
+            String::from("tx_date"),
+            String::from("cleared_date"),
+            String::from("type"),
+            String::from("description"),
+            String::from("amount"),
+        ]);
+        string_records_2.push(vec![
+            String::from("10/01/2025"),
+            String::from("13/01/2025"),
+            String::from("Not Available"),
+            String::from("merchant2      location1"),
+            String::from("not a number"),
+        ]);
 
         // run testable function
-        let result1 = parse_lloyds_string_records_to_transactions(&string_records_1);
-        let result2 = parse_lloyds_string_records_to_transactions(&string_records_2);
+        let result1 = parse_lloyds_string_records_to_transactions(string_records_1);
+        let result2 = parse_lloyds_string_records_to_transactions(string_records_2);
 
         // asserts
         assert!(result1.is_err());

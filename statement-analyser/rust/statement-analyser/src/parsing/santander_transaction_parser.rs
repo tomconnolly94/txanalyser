@@ -1,26 +1,20 @@
 use super::config_parser::parse_transaction_date;
 use crate::structs::transaction::Transaction;
-use csv::StringRecord;
 use rust_decimal::Decimal;
 use std::{error::Error, str::FromStr};
 
 pub fn parse_santander_string_records_to_transactions(
-    string_records: &Vec<StringRecord>,
+    mut string_records: Vec<Vec<String>>,
 ) -> Result<Vec<Transaction>, Box<dyn Error>> {
     let mut transactions = Vec::new();
     let negative_multiplier = Decimal::new(-1, 0);
 
-    // for string_record in string_records {
     for string_record_index in (4..string_records.len()).step_by(5) {
-        // for mut string_record_index in 4..=string_records.len() {
-        let mut raw_tx_date = string_records[string_record_index].as_slice().to_string();
-        let raw_tx_description = string_records[string_record_index + 1].as_slice().to_string();
-        let mut raw_tx_value: String = string_records[string_record_index + 2].as_slice().to_string();
-        raw_tx_value = String::from(raw_tx_value.split(":").collect::<Vec<&str>>()[1]);
+        let mut raw_tx_date: String = string_records[string_record_index].remove(0);
+        let raw_tx_description: String = string_records[string_record_index + 1].remove(0);
+        let mut raw_tx_value: String = string_records[string_record_index + 2].remove(0);
 
-        // remove weird first and last chars: �
-        raw_tx_value.remove(0);
-        raw_tx_value.pop();
+        raw_tx_value = raw_tx_value.split(":").collect::<Vec<&str>>()[1].trim().to_string();
 
         let tx_value = match Decimal::from_str(raw_tx_value.as_str()) {
             Ok(tx_value) => tx_value.round_dp(2) * negative_multiplier,
@@ -29,8 +23,7 @@ pub fn parse_santander_string_records_to_transactions(
             }
         };
 
-        raw_tx_date = String::from(raw_tx_date.split(":").collect::<Vec<&str>>()[1]);
-        raw_tx_date.remove(0);
+        raw_tx_date = String::from(raw_tx_date.split(":").collect::<Vec<&str>>()[1].trim().to_string());
 
         let tx_date = match parse_transaction_date(&raw_tx_date) {
             Ok(tx_date) => tx_date,
@@ -39,8 +32,11 @@ pub fn parse_santander_string_records_to_transactions(
             }
         };
 
-        let mut tx_description = String::from(raw_tx_description.split(":").collect::<Vec<&str>>()[1]);
-        tx_description.remove(0);
+        let tx_description = String::from(
+            raw_tx_description.split(":").collect::<Vec<&str>>()[1]
+                .trim()
+                .to_string(),
+        );
 
         let transaction = Transaction {
             date: tx_date,
@@ -63,31 +59,31 @@ mod tests {
     #[test]
     fn test_parse_santander_string_records_to_transactions_valid() {
         // define test inputs
-        let mut string_records: Vec<StringRecord> = Vec::new();
-        string_records.push(StringRecord::from(vec!["From:�03/11/2025�to�08/11/2025"]));
-        string_records.push(StringRecord::from(vec![" "]));
-        string_records.push(StringRecord::from(vec!["Account:�XXXX XXXX XXXX 0939"]));
-        string_records.push(StringRecord::from(vec![" "]));
-        string_records.push(StringRecord::from(vec!["Date:�10/01/2025"]));
-        string_records.push(StringRecord::from(vec!["Description:�merchant1      location1"]));
-        string_records.push(StringRecord::from(vec!["Amount:�-1.50�"]));
-        string_records.push(StringRecord::from(vec!["Balance:�998.50�"]));
-        string_records.push(StringRecord::from(vec![" "]));
+        let mut string_records: Vec<Vec<String>> = Vec::new();
+        string_records.push(vec![String::from("From: 03/11/2025 to 08/11/2025")]);
+        string_records.push(vec![String::from(" ")]);
+        string_records.push(vec![String::from("Account: XXXX XXXX XXXX 0939")]);
+        string_records.push(vec![String::from(" ")]);
+        string_records.push(vec![String::from("Date: 10/01/2025")]);
+        string_records.push(vec![String::from("Description: merchant1      location1")]);
+        string_records.push(vec![String::from("Amount: -1.50   ")]);
+        string_records.push(vec![String::from("Balance: 998.50 ")]);
+        string_records.push(vec![String::from(" ")]);
 
-        string_records.push(StringRecord::from(vec!["Date:�08/11/2025"]));
-        string_records.push(StringRecord::from(vec!["Description:�merchant2      location1"]));
-        string_records.push(StringRecord::from(vec!["Amount:�-22.80�"]));
-        string_records.push(StringRecord::from(vec!["Balance:�975.70�"]));
-        string_records.push(StringRecord::from(vec![" "]));
+        string_records.push(vec![String::from("Date: 08/11/2025")]);
+        string_records.push(vec![String::from("Description: merchant2      location1")]);
+        string_records.push(vec![String::from("Amount: -22.80 ")]);
+        string_records.push(vec![String::from("Balance: 975.70 ")]);
+        string_records.push(vec![String::from(" ")]);
 
-        string_records.push(StringRecord::from(vec!["Date:�15/01/2025"]));
-        string_records.push(StringRecord::from(vec!["Description:�merchant3      location2"]));
-        string_records.push(StringRecord::from(vec!["Amount:�-30.50�"]));
-        string_records.push(StringRecord::from(vec!["Balance:�945.20�"]));
-        string_records.push(StringRecord::from(vec![" "]));
+        string_records.push(vec![String::from("Date: 15/01/2025")]);
+        string_records.push(vec![String::from("Description: merchant3      location2")]);
+        string_records.push(vec![String::from("Amount: -30.50 ")]);
+        string_records.push(vec![String::from("Balance: 945.20 ")]);
+        string_records.push(vec![String::from(" ")]);
 
         // run testable function
-        let transactions: Vec<Transaction> = parse_santander_string_records_to_transactions(&string_records).unwrap();
+        let transactions: Vec<Transaction> = parse_santander_string_records_to_transactions(string_records).unwrap();
 
         // asserts
         let transaction1 = transactions.get(0).unwrap();
@@ -107,32 +103,32 @@ mod tests {
     #[test]
     fn test_parse_santander_string_records_to_transactions_invalid_record() {
         // define test inputs
-        let mut string_records_1: Vec<StringRecord> = Vec::new();
-        string_records_1.push(StringRecord::from(vec!["From:�03/11/2025�to�08/11/2025"]));
-        string_records_1.push(StringRecord::from(vec![" "]));
-        string_records_1.push(StringRecord::from(vec!["Account:�XXXX XXXX XXXX 0939"]));
-        string_records_1.push(StringRecord::from(vec![" "]));
-        string_records_1.push(StringRecord::from(vec!["Date:�not-a-date"]));
-        string_records_1.push(StringRecord::from(vec!["Description:�merchant1      location1"]));
-        string_records_1.push(StringRecord::from(vec!["Amount:�-1.50�"]));
-        string_records_1.push(StringRecord::from(vec!["Balance:�998.50�"]));
-        string_records_1.push(StringRecord::from(vec![" "]));
+        let mut string_records_1: Vec<Vec<String>> = Vec::new();
+        string_records_1.push(vec![String::from("From: 03/11/2025 to 08/11/2025")]);
+        string_records_1.push(vec![String::from(" ")]);
+        string_records_1.push(vec![String::from("Account: XXXX XXXX XXXX 0939")]);
+        string_records_1.push(vec![String::from(" ")]);
+        string_records_1.push(vec![String::from("Date: not-a-date")]);
+        string_records_1.push(vec![String::from("Description: merchant1      location1")]);
+        string_records_1.push(vec![String::from("Amount: -1.50 ")]);
+        string_records_1.push(vec![String::from("Balance: 998.50 ")]);
+        string_records_1.push(vec![String::from(" ")]);
 
-        let mut string_records_2: Vec<StringRecord> = Vec::new();
+        let mut string_records_2: Vec<Vec<String>> = Vec::new();
 
-        string_records_2.push(StringRecord::from(vec!["From:�03/11/2025�to�08/11/2025"]));
-        string_records_2.push(StringRecord::from(vec![" "]));
-        string_records_2.push(StringRecord::from(vec!["Account:�XXXX XXXX XXXX 0939"]));
-        string_records_2.push(StringRecord::from(vec![" "]));
-        string_records_2.push(StringRecord::from(vec!["Date:�10/01/2025"]));
-        string_records_2.push(StringRecord::from(vec!["Description:�merchant2      location1"]));
-        string_records_2.push(StringRecord::from(vec!["Amount:�not a number�"]));
-        string_records_2.push(StringRecord::from(vec!["Balance:�998.50�"]));
-        string_records_2.push(StringRecord::from(vec![" "]));
+        string_records_2.push(vec![String::from("From: 03/11/2025 to 08/11/2025")]);
+        string_records_2.push(vec![String::from(" ")]);
+        string_records_2.push(vec![String::from("Account: XXXX XXXX XXXX 0939")]);
+        string_records_2.push(vec![String::from(" ")]);
+        string_records_2.push(vec![String::from("Date: 10/01/2025")]);
+        string_records_2.push(vec![String::from("Description: merchant2      location1")]);
+        string_records_2.push(vec![String::from("Amount: not a number ")]);
+        string_records_2.push(vec![String::from("Balance: 998.50 ")]);
+        string_records_2.push(vec![String::from(" ")]);
 
         // run testable function
-        let result1 = parse_santander_string_records_to_transactions(&string_records_1);
-        let result2 = parse_santander_string_records_to_transactions(&string_records_2);
+        let result1 = parse_santander_string_records_to_transactions(string_records_1);
+        let result2 = parse_santander_string_records_to_transactions(string_records_2);
 
         // asserts
         assert!(result1.is_err());
