@@ -24,8 +24,6 @@ fn read_csv(filename: &String) -> Result<Vec<Vec<String>>, Box<dyn Error>> {
                     }
                 };
                 let vals: Vec<String> = record.iter().map(|s| s.to_string()).collect();
-                log::info!("vals {}", vals[0]);
-                log::info!("vals.length {}", vals.len());
                 statement_lines.push(vals);
             }
 
@@ -59,7 +57,13 @@ pub fn read_utf8_txt_file(filename: &String) -> Result<Vec<Vec<String>>, Box<dyn
     match File::open(&file_path) {
         Ok(_file) => {
             let mut statement_lines: Vec<Vec<String>> = Vec::new();
-            for line in read_to_string(filename).unwrap().lines() {
+
+            let content = match read_to_string(filename) {
+                Ok(content) => content,
+                Err(error) => return Err(format!("Error={error}").into()),
+            };
+
+            for line in content.lines() {
                 statement_lines.push(vec![line.to_string()]);
             }
 
@@ -80,6 +84,11 @@ pub fn read_file(filename: &String) -> Result<Vec<Vec<String>>, Box<dyn Error>> 
     if filename.ends_with(".csv") {
         return read_csv(filename);
     } else if filename.ends_with(".txt") {
+        let result: Result<Vec<Vec<String>>, Box<dyn Error>> = read_utf8_txt_file(filename);
+
+        if result.is_ok() {
+            return result;
+        }
         return read_iso_txt_file(filename);
     } else {
         return Err(format!("Cannot read this filetype file={filename}", filename = filename).into());
