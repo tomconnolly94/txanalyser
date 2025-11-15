@@ -12,7 +12,8 @@ new Vue({
 	el: '#uploadStatementsPanel',
 	data() {
 		return {
-			uploadedStatementList: []
+			uploadedStatementList: [],
+			loaderScreenVisible: false
 		}
 	},
 	methods: {
@@ -41,6 +42,14 @@ new Vue({
 				("Error, could not find a file to upload");
 			}
 		},
+		deactivateLoaderScreen: function () {
+			document.getElementById("loader").classList.add("hidden");
+			document.getElementById("page-root-div").classList.remove("blurred");
+		},
+		activateLoaderScreen: function () {
+			document.getElementById("loader").classList.remove("hidden");
+			document.getElementById("page-root-div").classList.add("blurred");
+		},
 		triggerAnalysis: function (event) {
 
 			try {
@@ -49,6 +58,7 @@ new Vue({
 				let AnalysisRequestType = root.lookupType("communication.AnalysisRequest");
 				const vueComponent = this;
 
+				this.activateLoaderScreen();
 				// Encode a message to an Uint8Array (browser) or Buffer (node)
 				var analysisRequest = AnalysisRequestType.create({ InputFiles: vueComponent.uploadedStatementList }); // or use .fromObject if conversion is necessary
 
@@ -60,9 +70,15 @@ new Vue({
 				}).then(function (response) {
 					vueComponent.clearUploadStatementList();
 
-					Vue.prototype.$bus.$emit(reloadAnalysisListEvent);
+					setTimeout(function () {
+						Vue.prototype.$bus.$emit(reloadAnalysisListEvent);
+						vueComponent.deactivateLoaderScreen();
+					}, 1000)
+
 				}).catch(function (error) {
 					console.error(error);
+					vueComponent.deactivateLoaderScreen();
+					window.alert(error);
 				});
 			} catch (error) {
 				console.error(error);
